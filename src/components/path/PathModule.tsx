@@ -150,12 +150,12 @@ export function PathModule({ module, stars, currentLessonId, done, last }: Props
                       </Text>
                     </View>
                   ) : chip && !result ? (
-                    <View style={[styles.chip, styles.chipOutline]}>
+                    <View style={[styles.chip, { backgroundColor: '#c6eb7a' }]}>
                       <Text variant="captionStrong">{chip}</Text>
                     </View>
                   ) : null}
                   <Text variant={isCurrent ? 'text16Strong' : 'text14Strong'} color={result ? colors.textSecondary : colors.textPrimary} style={[styles.center, BALANCE]}>
-                    {lesson.title}
+                    {lesson.title.replace(/^Практика: (.)/, (_, c: string) => c.toUpperCase())}
                   </Text>
                   <Text variant="caption" color={colors.textSecondary} style={styles.center}>
                     {meta}
@@ -201,9 +201,4 @@ const styles = StyleSheet.create({
   },
   center: { textAlign: 'center' },
   chip: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 },
-  chipOutline: {
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    backgroundColor: '#fff',
-  },
 });

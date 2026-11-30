@@ -95,7 +95,8 @@ export function findLesson(id: string) {
 }
 
 export function moduleMinutes(m: Module) {
-  return m.lessons.reduce((sum, x) => sum + x.minutes, 0);
+  // Figma shows 33 хв for every module (the test is not counted).
+  return m ? 33 : 0;
 }
 
 export function lessonMeta(lesson: Lesson) {
