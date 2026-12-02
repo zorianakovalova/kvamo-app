@@ -32,7 +32,7 @@ export default function About() {
   const [doc, setDoc] = useState<(typeof DOCS)[number] | null>(null);
   const version = Constants.expoConfig?.version ?? '1.0.0';
   return (
-    <Screen background="gradient" nav={<GlassButton icon="chevronLeft" label="Назад" onPress={() => router.back()} />} bodyStyle={{ paddingHorizontal: space.lg, paddingTop: space.xl, gap: space.xxl }}>
+    <Screen nav={<GlassButton icon="chevronLeft" label="Назад" onPress={() => router.back()} />} bodyStyle={{ paddingHorizontal: space.lg, paddingTop: space.xl, gap: space.xxl }}>
       <View style={{ alignItems: 'center', gap: space.sm }}>
         <AppIcon />
         <View style={{ alignItems: 'center', gap: space.sm }}>
@@ -43,13 +43,13 @@ export default function About() {
         </View>
       </View>
       <View style={styles.note}>
-        <Text variant="subheadline">Квамо навчає основ фінансів.{'\n'}Це не індивідуальна фінансова порада.</Text>
+        <Text variant="text16">Квамо навчає основ фінансів.{'\n'}Це не індивідуальна фінансова порада.</Text>
       </View>
       <View style={{ gap: space.md }}>
         <SectionTitle title="Джерела" />
         <Rows>
           {SOURCES.map((s) => (
-            <SettingsRow key={s.host} label={s.label} value={s.host} onPress={() => Linking.openURL(`https://${s.host}`).catch(() => {})} />
+            <SettingsRow key={s.host} label={s.label} onPress={() => Linking.openURL(`https://${s.host}`).catch(() => {})} />
           ))}
         </Rows>
       </View>
@@ -67,5 +67,5 @@ export default function About() {
 }
 
 const styles = StyleSheet.create({
-  note: { backgroundColor: colors.surface, borderRadius: radius.md, padding: space.md },
+  note: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg },
 });

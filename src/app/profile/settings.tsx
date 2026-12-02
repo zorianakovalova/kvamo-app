@@ -25,7 +25,7 @@ export default function Settings() {
   const changeContact = (path: '/account/email' | '/account/phone') => router.push({ pathname: path, params: { mode: 'profile', back: '/profile/settings' } });
 
   return (
-    <Screen background="gradient" nav={<GlassButton icon="chevronLeft" label="Назад" onPress={() => router.back()} />} bodyStyle={{ paddingHorizontal: space.lg, gap: space.xxl }}>
+    <Screen nav={<GlassButton icon="chevronLeft" label="Назад" onPress={() => router.back()} />} bodyStyle={{ paddingHorizontal: space.lg, gap: space.xxl }}>
       <View style={{ paddingHorizontal: 4 }}>
         <ScreenHeader title="Налаштування" description="Акаунт, звуки й дані застосунку" />
       </View>

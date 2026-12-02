@@ -13,9 +13,13 @@ type Persisted = {
   streak: { count: number; lastDay: string | null };
   /** Every day (YYYY-MM-DD) with at least one finished lesson, for the streak calendar. */
   days: string[];
+  /** Result of the first attempt per lesson (for the "Без помилок" badges). */
+  first?: Record<string, Stars>;
+  /** A lesson was finished before 8:00 (badge "Рання жабка"). */
+  early?: boolean;
 };
 
-const EMPTY: Persisted = { stars: {}, streak: { count: 0, lastDay: null }, days: [] };
+const EMPTY: Persisted = { stars: {}, streak: { count: 0, lastDay: null }, days: [], first: {}, early: false };
 
 export function dayKey(date: Date) {
   const y = date.getFullYear();
@@ -38,6 +42,8 @@ function streakDays(lastDay: string, count: number) {
 type ProgressValue = {
   ready: boolean;
   stars: Record<string, Stars>;
+  first: Record<string, Stars>;
+  early: boolean;
   /** Streak that is still alive today (0 if a day was missed). */
   streak: number;
   /** Days with lessons (YYYY-MM-DD). */
@@ -71,7 +77,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const completeLesson = useCallback(
     (lessonId: string, result: Stars) => {
-      const today = dayKey(new Date());
+      const now = new Date();
+      const today = dayKey(now);
       const { lastDay, count } = data.streak;
       let nextCount = 1;
       if (lastDay === today) nextCount = Math.max(count, 1);
@@ -79,7 +86,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
       const best = Math.max(data.stars[lessonId] ?? 0, result) as Stars;
       const days = data.days.includes(today) ? data.days : [...data.days, today];
-      persist({ stars: { ...data.stars, [lessonId]: best }, streak: { count: nextCount, lastDay: today }, days });
+      const first = data.first?.[lessonId] ? data.first : { ...data.first, [lessonId]: result };
+      persist({ stars: { ...data.stars, [lessonId]: best }, streak: { count: nextCount, lastDay: today }, days, first, early: data.early || now.getHours() < 8 });
     },
     [data, persist],
   );
@@ -94,6 +102,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     return {
       ready,
       stars: data.stars,
+      first: data.first ?? {},
+      early: !!data.early,
       streak: alive ? count : 0,
       // Older saves have no day list: rebuild it from the streak so the calendar is not empty.
       days: data.days.length || !lastDay ? data.days : streakDays(lastDay, count),

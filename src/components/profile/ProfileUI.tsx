@@ -13,16 +13,17 @@ import type { Badge } from '@/data/badges';
 import type { Module } from '@/data/modules';
 import { Sticker } from '@/components/library/Folders';
 import { LessonBook } from '@/components/path/LessonBook';
+import { useBadges } from '@/lib/badges';
 import { dayKey, useProgress } from '@/store/progress';
 import { colors, fonts, palette, radius, space } from '@/theme/tokens';
 
 export const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 
-/** Section title (Headline) with an optional meta on the right, inset 4 px like in Figma. */
+/** Section title (Unbounded 16/24) with an optional meta on the right, inset 4 px like in Figma. */
 export function SectionTitle({ title, meta, onPress }: { title: string; meta?: string; onPress?: () => void }) {
   return (
     <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : 'header'} style={styles.section}>
-      <Text variant="headline" style={{ flex: 1 }}>
+      <Text variant="display16" style={{ flex: 1 }}>
         {title}
       </Text>
       {meta ? (
@@ -93,27 +94,41 @@ export function ModuleProgressRow({ module, done, onPress }: { module: Module; d
   );
 }
 
-/** "Бейджі" binder: count with a chevron on top, a ringed white card with the badge tiles. */
-export function BadgeNotebook({ badges, onPress, onOpenAll }: { badges: Badge[]; onPress: (b: Badge) => void; onOpenAll: () => void }) {
-  const { stars } = useProgress();
-  const earned = badges.filter((b) => isEarned(b, stars)).length;
-  const rows = [badges.slice(0, 3), badges.slice(3, 6)];
+/** Badge binder from Figma: header row on the grey cover, ringed white card with 3-per-row badge tiles.
+ * Profile variant shows "earned / total" with a chevron; category variant shows the title and its count. */
+export function BadgeNotebook({ badges, onPress, onOpenAll, title }: { badges: Badge[]; onPress: (b: Badge) => void; onOpenAll?: () => void; title?: string }) {
+  const { states, earned: allEarned, total } = useBadges();
+  const earned = title ? badges.filter((b) => states[b.id]?.earned).length : allEarned;
+  const count = title ? badges.length : total;
+  const rows: Badge[][] = [];
+  for (let i = 0; i < badges.length; i += 3) rows.push(badges.slice(i, i + 3));
   return (
     <View style={styles.notebook}>
-      <Pressable onPress={onOpenAll} accessibilityRole="button" accessibilityLabel={`Усі бейджі: ${earned} з ${badges.length}`} style={styles.notebookTop}>
-        <Text variant="text16Strong">
-          {earned} / {badges.length}
-        </Text>
-        <Icon name="chevronRight" size={24} strokeWidth={1.4} />
-      </Pressable>
+      {title ? (
+        <View style={styles.notebookHead}>
+          <Text variant="text16Strong" accessibilityRole="header" style={{ flex: 1 }}>
+            {title}
+          </Text>
+          <Text variant="text16Strong">
+            {earned} / {count}
+          </Text>
+        </View>
+      ) : (
+        <Pressable onPress={onOpenAll} accessibilityRole="button" accessibilityLabel={`Усі бейджі: ${earned} з ${count}`} style={styles.notebookTop}>
+          <Text variant="text16Strong">
+            {earned} / {count}
+          </Text>
+          <Icon name="chevronRight" size={24} strokeWidth={1.4} />
+        </Pressable>
+      )}
       <View style={styles.badgesCard}>
         {rows.map((row, r) => (
-          <View key={r} style={{ flexDirection: 'row', gap: space.sm }}>
+          <View key={r} style={{ flexDirection: 'row', gap: space.sm, alignSelf: 'stretch' }}>
             {row.map((b) => {
-              const on = isEarned(b, stars);
+              const on = !!states[b.id]?.earned;
               return (
                 <Pressable key={b.id} onPress={() => onPress(b)} accessibilityRole="button" accessibilityLabel={`${b.title}: ${on ? 'отримано' : 'ще не отримано'}`} style={styles.badgeTile}>
-                  <Image source={on && b.art ? b.art : b.off} style={{ width: 94, height: 104 }} contentFit="contain" />
+                  <Image source={on ? b.art : b.off} style={{ width: 94, height: 104 }} contentFit="contain" />
                 </Pressable>
               );
             })}
@@ -139,11 +154,11 @@ export function SettingsRow({ label, value, onPress, danger, chevron = true }: {
       accessibilityLabel={value ? `${label}: ${value}` : label}
       style={({ pressed }) => [styles.card, styles.row, pressed && { opacity: 0.85 }]}
     >
-      <Text variant="text14" color={danger ? colors.error : colors.textPrimary} style={{ flex: 1 }} numberOfLines={1}>
+      <Text variant="text16" color={danger ? colors.error : colors.textPrimary} style={{ flex: 1 }} numberOfLines={1}>
         {label}
       </Text>
       {value ? (
-        <Text variant="text14Strong" numberOfLines={1} style={{ flexShrink: 1, maxWidth: '62%' }}>
+        <Text variant="text16Strong" numberOfLines={1} style={{ flexShrink: 1, maxWidth: '62%' }}>
           {value}
         </Text>
       ) : null}
@@ -152,7 +167,7 @@ export function SettingsRow({ label, value, onPress, danger, chevron = true }: {
   );
 }
 
-/** iOS switch 51×31 from Figma: on = Status/Positive, off = Fill/Primary. */
+/** iOS switch 51×31 from Figma: on = ink, off = Fill/Primary. */
 export function Switch({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <Pressable
@@ -161,7 +176,7 @@ export function Switch({ value, onChange, label }: { value: boolean; onChange: (
       accessibilityLabel={label}
       accessibilityState={{ checked: value }}
       hitSlop={8}
-      style={[styles.switch, { backgroundColor: value ? colors.positive : 'rgba(120,120,128,0.16)' }]}
+      style={[styles.switch, { backgroundColor: value ? colors.ink : 'rgba(120,120,128,0.16)' }]}
     >
       <View style={[styles.knob, { left: value ? 22 : 2 }]} />
     </Pressable>
@@ -172,9 +187,9 @@ export function ToggleRow({ label, description, value, onChange, style }: { labe
   return (
     <View style={[styles.card, styles.toggle, style]}>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="subheadlineMedium">{label}</Text>
+        <Text variant="text16Medium">{label}</Text>
         {description ? (
-          <Text variant="footnote" color={colors.textSecondary}>
+          <Text variant="text14" color={colors.textSecondary}>
             {description}
           </Text>
         ) : null}
@@ -258,88 +273,99 @@ export function ModuleRingCard({ n, done, total, onPress }: { n: number; done: n
   );
 }
 
-/** Badge art: the illustration once earned, otherwise the grey hexagon with a lock. Figma size 72×80. */
+/** Badge art: the illustration once earned, otherwise the grey "not earned" art. Figma size 72×80. */
 export function BadgeArt({ badge, earned, size = 72 }: { badge: Badge; earned: boolean; size?: number }) {
   const h = (size * 80) / 72;
-  return <Image source={earned && badge.art ? badge.art : badge.off} style={{ width: size, height: h }} contentFit="contain" />;
+  return <Image source={earned ? badge.art : badge.off} style={{ width: size, height: h }} contentFit="contain" />;
 }
 
-export function isEarned(badge: Badge, stars: Record<string, unknown>) {
-  return !!badge.module && badge.module.lessons.every((l) => stars[l.id]);
-}
+const LIME = '#c6eb7a';
 
-/** White card with module badges, three per row. */
-export function BadgeGrid({ badges, onPress }: { badges: Badge[]; onPress: (b: Badge) => void }) {
-  const { stars } = useProgress();
-  const rows = [badges.slice(0, 3), badges.slice(3, 6)];
+/** Step track from Figma 07: numbered circles joined by short connectors. */
+function StepTrack({ have, need }: { have: number; need: number }) {
   return (
-    <View style={[styles.card, styles.badgeCard]}>
-      {rows.map((row, r) => (
-        <View key={r} style={styles.badgeRow}>
-          {row.map((b) => {
-            const earned = isEarned(b, stars);
-            return (
-              <Pressable key={b.id} onPress={() => onPress(b)} accessibilityRole="button" accessibilityLabel={`${b.title}: ${earned ? 'отримано' : 'ще не отримано'}`} style={styles.badge}>
-                <BadgeArt badge={b} earned={earned} />
-                <Text variant="subheadline" color={earned ? colors.textPrimary : colors.textSecondary} style={{ textAlign: 'center' }}>
-                  {b.title}
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+      {Array.from({ length: need }, (_, i) => {
+        const done = i < have;
+        const current = i === have;
+        return (
+          <View key={i} style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {i > 0 ? <View style={[styles.stepLine, { backgroundColor: done ? LIME : 'rgba(118,138,126,0.16)' }]} /> : null}
+            <View style={[styles.step, done ? { backgroundColor: LIME } : current ? { backgroundColor: colors.ink } : styles.stepFuture]}>
+              {done ? (
+                <Icon name="check" size={16} strokeWidth={2} color={colors.ink} />
+              ) : (
+                <Text variant="captionStrong" color={current ? '#fff' : 'rgba(11,16,13,0.6)'}>
+                  {i + 1}
                 </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      ))}
+              )}
+            </View>
+          </View>
+        );
+      })}
     </View>
   );
 }
 
-/** 07 Badge condition sheet: what to do for the badge and the module progress. */
+/** Where the badge sheet CTA leads. */
+function badgeAction(badge: Badge): { label: string; go: () => void } | null {
+  switch (badge.goal.stat) {
+    case 'articles':
+      return { label: 'Перейти до бібліотеки', go: () => router.navigate('/library') };
+    case 'practice':
+      return { label: 'Перейти до практики', go: () => router.navigate('/library/folder/sim') };
+    case 'comeback':
+      return null;
+    case 'module':
+      return badge.goal.module ? { label: 'Перейти до заняття', go: () => router.navigate('/') } : null;
+    default:
+      return { label: 'Перейти до заняття', go: () => router.navigate('/') };
+  }
+}
+
+/** 07 Badge condition sheet: art, title, how to get it, progress steps, CTA. */
 export function BadgeSheet({ badge, onClose }: { badge: Badge | null; onClose: () => void }) {
-  const { stars, doneCount } = useProgress();
-  const m = badge?.module;
-  const earned = badge ? isEarned(badge, stars) : false;
-  const done = m ? doneCount(m) : 0;
+  const { states } = useBadges();
+  const st = badge ? states[badge.id] : undefined;
+  const earned = !!st?.earned;
+  const action = badge && !earned ? badgeAction(badge) : null;
+  const showProgress = !!st && !earned && st.need > 1;
   return (
-    <BottomSheet visible={!!badge} onClose={onClose}>
-      {badge ? (
+    <BottomSheet visible={!!badge} onClose={onClose} background={palette.gray[100]}>
+      {badge && st ? (
         <>
-          <View style={{ gap: space.md, marginTop: space.xl, paddingHorizontal: 4 }}>
-            <BadgeArt badge={badge} earned={earned} size={64} />
-            <Text variant="title1" accessibilityRole="header">
+          <View style={{ alignItems: 'center', gap: space.md, marginTop: space.xl, paddingHorizontal: 4 }}>
+            <BadgeArt badge={badge} earned={earned} />
+            <Text variant="title1" accessibilityRole="header" style={{ textAlign: 'center' }}>
               {badge.title}
             </Text>
-            <Text variant="body">
-              {earned
-                ? `Усі ${m!.lessons.length} занять модуля «${m!.title}» пройдено. Бейдж уже в твоєму профілі.`
-                : m
-                  ? `Пройди всі ${m.lessons.length} занять модуля «${m.title}». Бейдж зʼявиться в профілі одразу після останнього заняття.`
-                  : `Модуль «${badge.topic}» ще готується. Бейдж можна буде отримати, щойно він вийде.`}
+            <Text variant="text16" style={{ textAlign: 'center' }}>
+              {earned ? `${badge.condition}. Бейдж уже в твоєму профілі.` : badge.how}
             </Text>
           </View>
-          {m ? (
-            <View style={{ gap: space.sm, marginTop: space.lg }}>
-              <View style={{ flexDirection: 'row', paddingHorizontal: 4 }}>
-                <Text variant="subheadlineStrong" style={{ flex: 1 }}>
-                  Прогрес модуля
-                </Text>
-                <Text variant="subheadline" color={colors.textSecondary}>
-                  {done} з {m.lessons.length}
-                </Text>
-              </View>
-              <View style={{ flexDirection: 'row', gap: 4 }}>
-                {m.lessons.map((l, i) => (
-                  <View key={l.id} style={[styles.segment, { backgroundColor: i < done ? colors.ink : palette.gray[100] }]} />
-                ))}
-              </View>
+          {showProgress ? (
+            <View style={styles.sheetProgress}>
+              <Text variant="text14Strong" style={{ textAlign: 'center' }}>
+                {st.left}
+              </Text>
+              {st.need <= 10 ? (
+                <StepTrack have={st.have} need={st.need} />
+              ) : (
+                <View style={{ flexDirection: 'row', gap: 4 }}>
+                  {Array.from({ length: st.need }, (_, i) => (
+                    <View key={i} style={[styles.segment, { backgroundColor: i < st.have ? LIME : 'rgba(118,138,126,0.16)' }]} />
+                  ))}
+                </View>
+              )}
             </View>
           ) : null}
           <View style={{ marginTop: space.xxl, gap: space.sm }}>
-            {m && !earned ? (
+            {action ? (
               <Button
-                label="Продовжити модуль"
+                label={action.label}
                 onPress={() => {
                   onClose();
-                  router.navigate('/');
+                  action.go();
                 }}
               />
             ) : null}
@@ -444,6 +470,11 @@ const styles = StyleSheet.create({
   bar: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' },
   barFill: { height: 6, borderRadius: 3, backgroundColor: '#121612' },
   notebook: { borderRadius: 20, backgroundColor: palette.gray[50] },
+  notebookHead: { flexDirection: 'row', alignItems: 'center', paddingTop: 12, paddingHorizontal: 20, paddingBottom: 20 },
+  sheetProgress: { marginTop: space.lg, backgroundColor: '#fff', borderRadius: 16, padding: 16, gap: 14 },
+  step: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  stepFuture: { backgroundColor: '#fff', borderWidth: 2, borderColor: '#dfe5e1' },
+  stepLine: { width: 15, height: 3 },
   notebookTop: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingTop: 12, paddingBottom: 20 },
   badgesCard: { borderRadius: 20, backgroundColor: '#fff', paddingTop: 24, paddingHorizontal: 8, paddingBottom: 8, gap: space.sm, alignItems: 'center' },
   badgeTile: { width: 110, height: 124, borderRadius: 16, backgroundColor: palette.gray[100], paddingLeft: 7, paddingTop: 10 },

@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
@@ -38,28 +37,26 @@ export default function StreakDetails() {
 
   return (
     <Screen
-      background="gradient"
       nav={<GlassButton icon="chevronLeft" label="Назад" onPress={() => router.back()} />}
       bodyStyle={{ paddingHorizontal: space.lg, paddingTop: space.xl, paddingBottom: space.xxxl, gap: space.xxl }}
     >
       <View style={styles.hero}>
-        <LinearGradient colors={['#f6fbb0', '#e9f57c']} locations={[0.14, 0.86]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Icon name="flame" size={24} color={colors.streakIcon} />
-          <Text variant="subheadlineStrong">Твій стрик</Text>
+          <Icon name="flame" size={24} color={colors.ink} />
+          <Text variant="subheadlineStrong">Твій вогник</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }} accessibilityLabel={`${streak} ${plural(streak, 'день', 'дні', 'днів')} поспіль`}>
           <Text style={styles.big}>{streak}</Text>
-          <Text variant="headline">{plural(streak, 'день', 'дні', 'днів')} поспіль</Text>
+          <Text variant="text16Strong">{plural(streak, 'день', 'дні', 'днів')} поспіль</Text>
         </View>
       </View>
 
       <View style={styles.card}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text variant="headline">
+          <Text variant="text16Strong">
             {MONTHS[m]} {y}
           </Text>
-          <Text variant="footnote" color={colors.textSecondary}>
+          <Text variant="text14" color={colors.textSecondary}>
             {active} {plural(active, 'день', 'дні', 'днів')} із заняттями
           </Text>
         </View>
@@ -84,11 +81,11 @@ export default function StreakDetails() {
               return (
                 <View
                   key={i}
-                  style={[styles.cell, done && { backgroundColor: colors.accent }, off && { backgroundColor: 'rgba(118,138,126,0.12)' }, isToday && styles.today]}
+                  style={[styles.cell, styles.day, done && styles.done, off && styles.off, isToday && styles.today]}
                   accessibilityLabel={`${n} ${MONTHS[m].toLowerCase()}${done ? ', заняття' : ''}${isToday ? ', сьогодні' : ''}`}
                 >
                   <Text
-                    variant={done || isToday ? 'subheadlineStrong' : 'subheadline'}
+                    variant={done || isToday ? 'text14Strong' : 'text14'}
                     color={isToday ? colors.textInverse : done ? colors.textPrimary : future ? 'rgba(11,16,13,0.32)' : colors.textSecondary}
                   >
                     {n}
@@ -99,9 +96,9 @@ export default function StreakDetails() {
           </View>
         ))}
         <View style={styles.legend}>
-          <Legend dot={{ backgroundColor: colors.streakIcon }} label="Заняття" />
-          <Legend dot={{ backgroundColor: 'rgba(118,138,126,0.12)' }} label="Вихідний за розкладом" />
-          <Legend dot={{ borderWidth: 1.5, borderColor: colors.ink }} label="Сьогодні" />
+          <Legend dot={{ backgroundColor: colors.accent }} label="Заняття" />
+          <Legend dot={{ backgroundColor: 'rgba(118,138,126,0.12)' }} label="Вихідний" />
+          <Legend dot={{ backgroundColor: colors.ink }} label="Сьогодні" />
         </View>
       </View>
 
@@ -111,7 +108,7 @@ export default function StreakDetails() {
           {RULES.map(([icon, text]) => (
             <View key={icon} style={{ flexDirection: 'row', gap: space.md }}>
               <Icon name={icon} size={20} strokeWidth={1.5} />
-              <Text variant="subheadline" style={{ flex: 1 }}>
+              <Text variant="text14" style={{ flex: 1 }}>
                 {text}
               </Text>
             </View>
@@ -126,7 +123,7 @@ function Legend({ dot, label }: { dot: object; label: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
       <View style={[{ width: 12, height: 12, borderRadius: 6 }, dot]} />
-      <Text variant="footnote" color={colors.textSecondary}>
+      <Text variant="text14" color={colors.textSecondary}>
         {label}
       </Text>
     </View>
@@ -134,11 +131,14 @@ function Legend({ dot, label }: { dot: object; label: string }) {
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: radius.lg, borderWidth: 1, borderColor: colors.borderGlass, padding: space.lg, gap: space.md, overflow: 'hidden' },
-  big: { fontFamily: fonts.display, fontSize: 64, lineHeight: 70, letterSpacing: -1.3, color: colors.textPrimary },
+  hero: { borderRadius: radius.lg, backgroundColor: colors.accent, padding: space.lg, gap: space.md },
+  big: { fontFamily: fonts.display, fontSize: 64, lineHeight: 72, color: colors.textPrimary },
   card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.glassStrong, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   week: { flexDirection: 'row', justifyContent: 'space-between' },
   cell: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  day: { borderWidth: 1, borderColor: '#dfe5e1' },
+  done: { backgroundColor: colors.accent, borderWidth: 0 },
+  off: { backgroundColor: 'rgba(118,138,126,0.12)', borderWidth: 0 },
   today: { backgroundColor: colors.ink, borderWidth: 2, borderColor: colors.ink },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, rowGap: space.sm },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, rowGap: space.sm, marginTop: 4 },
 });

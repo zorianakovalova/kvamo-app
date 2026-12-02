@@ -23,7 +23,7 @@ export default function Help() {
   const [open, setOpen] = useState<(typeof FAQ)[number] | null>(null);
   const mail = (subject: string) => Linking.openURL(`mailto:${SUPPORT}?subject=${encodeURIComponent(subject)}`).catch(() => {});
   return (
-    <Screen background="gradient" nav={<GlassButton icon="chevronLeft" label="Назад" onPress={() => router.back()} />} bodyStyle={{ paddingHorizontal: space.lg, gap: space.xxl }}>
+    <Screen nav={<GlassButton icon="chevronLeft" label="Назад" onPress={() => router.back()} />} bodyStyle={{ paddingHorizontal: space.lg, gap: space.xxl }}>
       <View style={{ paddingHorizontal: 4 }}>
         <ScreenHeader title="Допомога" description="Відповіді на часті питання. Немає потрібної — напиши нам." />
       </View>
@@ -38,7 +38,7 @@ export default function Help() {
       <View style={{ gap: space.md }}>
         <SectionTitle title="Звʼязатися з нами" />
         <Rows>
-          <SettingsRow label="Написати нам" value={SUPPORT} onPress={() => mail('Питання про Квамо')} />
+          <SettingsRow label="Написати нам" onPress={() => mail('Питання про Квамо')} />
           <SettingsRow label="Повідомити про помилку" onPress={() => mail('Помилка в Квамо')} />
         </Rows>
       </View>

@@ -4,10 +4,11 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from '@/lib/insets';
 
 import { Button } from '@/components/Button';
-import { BadgeNotebook, BadgeSheet, ConfirmSheet, isEarned, ModuleProgressRow, Rows, SettingsRow, StatCards, WeekCard } from '@/components/profile/ProfileUI';
+import { BadgeNotebook, BadgeSheet, ConfirmSheet, ModuleProgressRow, Rows, SettingsRow, StatCards, WeekCard } from '@/components/profile/ProfileUI';
 import { StreakPill } from '@/components/StreakPill';
 import { Text } from '@/components/Text';
 import { BADGES, type Badge } from '@/data/badges';
+import { useBadges } from '@/lib/badges';
 import { ALL_LESSONS, MODULES, plural } from '@/data/modules';
 import { displayName, goalLabel, initial, remindersLabel } from '@/data/profile';
 import { useProfile } from '@/store/profile';
@@ -22,7 +23,7 @@ export default function ProfileScreen() {
   const [badge, setBadge] = useState<Badge | null>(null);
   const [askLogout, setAskLogout] = useState(false);
   const { account, minutes, reminders, update } = profile;
-  const earned = BADGES.filter((b) => isEarned(b, stars)).length;
+  const { earned } = useBadges();
   const lessonsDone = ALL_LESSONS.filter((l) => stars[l.id]).length;
   const openStreak = () => router.push('/profile/streak');
 
@@ -97,7 +98,7 @@ export default function ProfileScreen() {
           <View style={{ gap: space.md }}>
             <Section title="Бейджі" />
             <View style={styles.pad}>
-              <BadgeNotebook badges={BADGES} onPress={setBadge} onOpenAll={() => router.push('/profile/badges')} />
+              <BadgeNotebook badges={BADGES.filter((b) => b.category === 'modules')} onPress={setBadge} onOpenAll={() => router.push('/profile/badges')} />
             </View>
           </View>
 
