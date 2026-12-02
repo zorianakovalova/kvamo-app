@@ -63,6 +63,9 @@ type Props = {
 /** Balanced line breaks for label titles, as set by hand in Figma (web only). */
 const BALANCE = Platform.OS === 'web' ? ({ textWrap: 'balance' } as object) : null;
 
+/** Figma label text at 60 % ink (passed lessons, meta). */
+const FADED = 'rgba(11,16,13,0.6)';
+
 const open = (lesson: Lesson) => router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } });
 
 export function PathModule({ module, stars, currentLessonId, done, last }: Props) {
@@ -141,8 +144,8 @@ export function PathModule({ module, stars, currentLessonId, done, last }: Props
               >
                 <LessonBook moduleId={module.id} index={i} state={state} stars={result ?? 0} />
               </Pressable>
-              <View style={[styles.labelSlot, { left: ox + (i % 2 === 0 ? 172 : 15), top: top + 8 }]} pointerEvents="box-none">
-                <Pressable onPress={() => open(lesson)} importantForAccessibility="no" style={styles.label}>
+              <View style={[styles.labelSlot, { left: ox + (i % 2 === 0 ? 172 : 15), top: top + 14 }]} pointerEvents="box-none">
+                <Pressable onPress={() => open(lesson)} importantForAccessibility="no" style={[styles.label, result ? styles.labelDone : isCurrent ? styles.labelNow : null]}>
                   {isCurrent ? (
                     <View style={[styles.chip, { backgroundColor: colors.ink }]}>
                       <Text variant="captionStrong" color={colors.textInverse}>
@@ -154,10 +157,10 @@ export function PathModule({ module, stars, currentLessonId, done, last }: Props
                       <Text variant="captionStrong">{chip}</Text>
                     </View>
                   ) : null}
-                  <Text variant={isCurrent ? 'text16Strong' : 'text14Strong'} color={result ? colors.textSecondary : colors.textPrimary} style={[styles.center, BALANCE]}>
+                  <Text variant="text16Strong" color={result ? FADED : colors.ink} style={[styles.center, BALANCE]}>
                     {lesson.title.replace(/^Практика: (.)/, (_, c: string) => c.toUpperCase())}
                   </Text>
-                  <Text variant="caption" color={colors.textSecondary} style={styles.center}>
+                  <Text variant="text14" color={isCurrent ? colors.ink : FADED} style={styles.center}>
                     {meta}
                   </Text>
                 </Pressable>
@@ -194,11 +197,15 @@ const styles = StyleSheet.create({
   },
   label: {
     backgroundColor: '#fff',
+    borderWidth: 2,
+    borderColor: '#dfe5e1',
     borderRadius: 12,
     padding: 12,
     gap: 2,
     alignItems: 'center',
   },
+  labelDone: { backgroundColor: 'rgba(255,255,255,0.58)', borderWidth: 1, borderColor: '#f7f9f7' },
+  labelNow: { backgroundColor: '#e6f46a', borderWidth: 1, borderColor: '#d9e65e' },
   center: { textAlign: 'center' },
   chip: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 },
 });

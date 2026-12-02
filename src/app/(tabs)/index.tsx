@@ -68,11 +68,11 @@ export default function PathScreen() {
             style={styles.now}
           >
             <View style={styles.nowTop}>
-              <Text variant="caption">Заняття {index}</Text>
-              <Text variant="caption">{current.minutes} хв</Text>
+              <Text variant="text14">Заняття {index}</Text>
+              <Text variant="text14">{current.minutes} хв</Text>
             </View>
             <View style={{ gap: 4 }}>
-              <Text variant="display16">{current.title}</Text>
+              <Text variant="display16">{current.title.replace(/^[^:]+: (.)/, (_, c: string) => c.toUpperCase())}</Text>
               <Text variant="text14" style={{ paddingRight: 56 }}>
                 {current.summary}
               </Text>
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: space.lg,
     backgroundColor: colors.accent,
-    gap: space.sm,
+    gap: 12,
   },
   nowTop: { flexDirection: 'row', justifyContent: 'space-between' },
   play: {
