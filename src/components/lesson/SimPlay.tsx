@@ -134,7 +134,7 @@ export function SimPlay({ def, show }: { def: SimDef; show?: SimResult }) {
 
   if (phase === 'intro') {
     return (
-      <LessonFrame onClose={close} footer={<Button label={def.cta} onPress={() => setPhase('play')} />}>
+      <LessonFrame closeRight onClose={close} footer={<Button label={def.cta} onPress={() => setPhase('play')} />}>
         <Image source={HERO} style={styles.hero} contentFit="contain" accessibilityIgnoresInvertColors />
         <View style={{ gap: space.sm }}>
           <Text variant="title1" accessibilityRole="header" style={{ paddingHorizontal: 4 }}>

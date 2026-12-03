@@ -26,7 +26,9 @@ export function SearchField({
   autoFocus,
   placeholder = 'Кешбек, ОВДП, подушка…',
   style,
+  onFocusChange,
 }: {
+  onFocusChange?: (focused: boolean) => void;
   placeholder?: string;
   value?: string;
   onChangeText?: (v: string) => void;
@@ -54,8 +56,14 @@ export function SearchField({
         value={value}
         onChangeText={onChangeText}
         autoFocus={autoFocus}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onFocus={() => {
+          setFocused(true);
+          onFocusChange?.(true);
+        }}
+        onBlur={() => {
+          setFocused(false);
+          onFocusChange?.(false);
+        }}
         placeholder={placeholder}
         placeholderTextColor={PLACEHOLDER}
         returnKeyType="search"
@@ -82,7 +90,7 @@ export function FilterChip({ label, selected, onPress, onLayout }: { label: stri
       accessibilityState={{ selected: !!selected }}
       style={({ pressed }) => [styles.chip, selected && styles.chipOn, pressed && { opacity: 0.8 }]}
     >
-      <Text variant="subheadlineMedium" color={selected ? colors.textInverse : colors.textPrimary}>
+      <Text variant="text14Medium" color={selected ? colors.textInverse : colors.textPrimary}>
         {label}
       </Text>
     </Pressable>
@@ -109,7 +117,7 @@ export function SectionHeader({ title, meta, onPress, style }: { title: string; 
 export function TermTile() {
   return (
     <View style={[styles.tile, { backgroundColor: palette.gray[50], alignItems: 'center', justifyContent: 'center' }]}>
-      <Text variant="numberSmall">Aa</Text>
+      <Text variant="display16">Аа</Text>
     </View>
   );
 }
@@ -130,9 +138,9 @@ export function MaterialRow({ title, subtitle, material, trailing = 'chevron', o
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}>
       {material ? <Image source={material.tile} style={styles.tile} contentFit="cover" /> : <TermTile />}
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-        <Text variant="subheadlineStrong">{title}</Text>
+        <Text variant="text16Strong">{title}</Text>
         {subtitle ? (
-          <Text variant="caption" color={colors.textSecondary} numberOfLines={subtitleLines}>
+          <Text variant="text14" color={colors.textSecondary} numberOfLines={subtitleLines}>
             {subtitle}
           </Text>
         ) : null}
@@ -335,8 +343,8 @@ export function TermRow({ title, subtitle, onPress }: { title: string; subtitle:
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.termRow, pressed && { opacity: 0.85 }]}>
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-        <Text variant="subheadlineStrong">{title}</Text>
-        <Text variant="caption" color={colors.textSecondary} numberOfLines={1}>
+        <Text variant="text16Strong">{title}</Text>
+        <Text variant="text14" color={colors.textSecondary} numberOfLines={1}>
           {subtitle}
         </Text>
       </View>
@@ -426,7 +434,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
     padding: space.sm,
-    paddingRight: space.md,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -458,7 +465,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderGlass,
   },
   callout: { flexDirection: 'row', gap: space.md, paddingRight: space.lg, borderRadius: radius.lg, backgroundColor: colors.surface, overflow: 'hidden' },
-  termRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 66, borderRadius: radius.lg, backgroundColor: colors.surface },
+  termRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingLeft: space.lg, paddingRight: space.md, paddingVertical: 14, borderRadius: radius.lg, backgroundColor: colors.surface },
   savedToast: {
     position: 'absolute',
     left: space.lg,

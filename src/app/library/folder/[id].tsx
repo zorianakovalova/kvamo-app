@@ -45,7 +45,7 @@ export default function FolderScreen() {
           </Text>
         </View>
         <View style={styles.body}>
-          {all.length ? <SearchField value={query} onChangeText={setQuery} placeholder="Пошук: кешбек, ОВДП, подушка…" style={{ marginHorizontal: space.lg }} /> : null}
+          {all.length && id !== 'sim' ? <SearchField value={query} onChangeText={setQuery} placeholder="Пошук: кешбек, ОВДП, подушка…" style={{ marginHorizontal: space.lg }} /> : null}
           {items.length ? (
             <View style={styles.grid}>
               {rows.map((row, i) => (

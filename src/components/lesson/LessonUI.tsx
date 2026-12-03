@@ -31,7 +31,10 @@ export function LessonFrame({
   footer,
   feedback,
   children,
+  closeRight,
 }: {
+  /** Simulation intro (Figma «Інтро»): the close button sits on the right. */
+  closeRight?: boolean;
   total?: number;
   done?: number;
   onClose: () => void;
@@ -42,7 +45,7 @@ export function LessonFrame({
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <View style={styles.nav}>
+      <View style={[styles.nav, closeRight && { justifyContent: 'flex-end' }]}>
         <GlassButton icon="close" label="Закрити" onPress={onClose} />
         {total ? (
           <View style={styles.progressPill} accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: total, now: done ?? 0 }}>

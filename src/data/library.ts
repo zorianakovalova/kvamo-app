@@ -1,5 +1,8 @@
 import { GLOSSARY } from './glossary';
 import type { StickerName } from '@/components/library/stickers';
+import type { TintedName } from '@/components/library/tinted';
+
+export type AnySticker = StickerName | TintedName;
 type ImageSourcePropType = number;
 
 export type MaterialKind = 'sim' | 'story' | 'article' | 'quiz' | 'source' | 'lesson' | 'checklist';
@@ -40,7 +43,7 @@ export const KIND_LABEL: Record<MaterialKind, string> = {
   sim: 'Симуляція',
   story: 'Історія',
   article: 'Стаття',
-  quiz: 'Квіз',
+  quiz: 'Міні-тест',
   source: 'Джерело',
   lesson: 'Заняття',
   checklist: 'Чекліст',
@@ -110,44 +113,44 @@ export const FOLDERS: Folder[] = [
   { id: 'article', title: 'Статті', kinds: ['article'], color: '#6ca983', glass: '#5ca779', stickers: ['payslip', 'bond', 'bag'], forms: ['стаття', 'статті', 'статей'] },
   { id: 'example', title: 'Приклади', kinds: ['story'], color: '#d88376', glass: '#dd796a', stickers: ['scales', 'broken-phone', 'red-flag'], forms: ['історія', 'історії', 'історій'] },
   { id: 'sim', title: 'Симуляції', kinds: ['sim'], color: '#7299d9', glass: '#6493de', stickers: ['calendar', 'wallet', 'sprout-coin'], forms: ['симуляція', 'симуляції', 'симуляцій'] },
-  { id: 'quiz', title: 'Квізи', kinds: ['quiz'], color: '#a086e5', glass: '#9c7de8', stickers: ['question-card', 'savings-jar', 'volatility'], forms: ['квіз', 'квізи', 'квізів'] },
+  { id: 'quiz', title: 'Міні-тести', kinds: ['quiz'], color: '#a086e5', glass: '#9c7de8', stickers: ['question-card', 'savings-jar', 'volatility'], forms: ['тест', 'тести', 'тестів'] },
   { id: 'source', title: 'Джерела', kinds: ['source'], color: '#d39662', glass: '#d78f50', stickers: ['bank', 'government', 'checklist'], forms: ['джерело', 'джерела', 'джерел'] },
   { id: 'terms', title: 'Словник', kinds: [], color: '#67ada8', glass: '#58aca6', stickers: ['magnifier', 'coin', 'chart'], forms: ['термін', 'терміни', 'термінів'] },
 ];
 export const folderItems = (f: Folder) => MATERIALS.filter((m) => f.kinds.includes(m.kind));
 
 /** Stickers on each material tile inside a folder. */
-export const MATERIAL_STICKERS: Record<string, StickerName[]> = {
-  'story-student': ['wallet', 'coin'],
-  'story-family': ['groceries', 'wallet'],
-  'story-deposit': ['savings-jar', 'coin'],
-  'story-inflation': ['volatility', 'coin'],
-  'story-portfolio': ['chart', 'bond'],
-  'story-scam': ['red-flag', 'broken-phone'],
-  'art-subs': ['phone', 'calendar'],
-  'art-cashback': ['bag', 'coin'],
-  'art-fx': ['coin', 'wallet'],
-  'art-fgvfo': ['bank'],
-  'art-ovdp-buy': ['phone', 'bond'],
-  'art-tax-invest': ['payslip', 'chart'],
-  'sim-basket': ['checklist', 'groceries'],
-  'sim-installment': ['calendar', 'phone'],
-  'sim-move': ['wallet', 'house'],
-  'sim-trip': ['wallet', 'bus'],
-  'sim-fx': ['coin', 'bank'],
-  'sim-cashback': ['coin', 'bag'],
-  'quiz-rights': ['question-card', 'bag'],
-  'quiz-credit': ['question-card', 'wallet'],
-  'quiz-insurance': ['question-card', 'broken-phone'],
-  'quiz-fees': ['question-card', 'coin'],
-  'quiz-charity': ['question-card', 'red-flag'],
-  'quiz-card': ['question-card', 'bank'],
-  'src-diia': ['government', 'phone'],
-  'src-nbu': ['bank'],
-  'src-fgvfo': ['magnifier', 'bank'],
-  'src-ukrstat': ['chart', 'calendar'],
-  'src-mof': ['bond', 'government'],
-  'src-nkcpfr': ['company', 'magnifier'],
+export const MATERIAL_STICKERS: Record<string, AnySticker[]> = {
+  'story-student': ['wallet@d2e4fa'],
+  'story-family': ['bag@a9e3cd', 'calendar@a9c8f0'],
+  'story-deposit': ['savings-jar@d8f28a', 'bank@f3c9bd'],
+  'story-inflation': ['chart@c6eb7a', 'coin@d2e4fa'],
+  'story-portfolio': ['sprout-coin@fad8cf', 'chart@a9e3cd'],
+  'story-scam': ['red-flag@a9c8f0'],
+  'art-subs': ['phone@f3c9bd', 'calendar'],
+  'art-cashback': ['bag@f3c9bd', 'coin@c6eb7a'],
+  'art-fx': ['coin@d2e4fa', 'wallet@fad8cf'],
+  'art-fgvfo': ['bank@a9e3cd'],
+  'art-ovdp-buy': ['phone@a9c8f0', 'bond@d8f28a'],
+  'art-tax-invest': ['payslip@f3c9bd', 'chart@c6eb7a'],
+  'sim-basket': ['checklist@f3c9bd', 'groceries@c6eb7a'],
+  'sim-installment': ['calendar@f3c9bd', 'phone@d2e4fa'],
+  'sim-move': ['wallet@fad8cf', 'house@a9e3cd'],
+  'sim-trip': ['wallet@a9c8f0', 'bus@d8f28a'],
+  'sim-fx': ['coin@f3c9bd', 'bank@c6eb7a'],
+  'sim-cashback': ['coin@f3c9bd', 'bag@d2e4fa'],
+  'quiz-rights': ['bag@d8f28a', 'checklist@f3c9bd'],
+  'quiz-credit': ['calendar@c6eb7a', 'clock@d2e4fa'],
+  'quiz-insurance': ['broken-phone@fad8cf', 'cushion@a9e3cd'],
+  'quiz-fees': ['bank@a9c8f0', 'coin@d8f28a'],
+  'quiz-charity': ['savings-jar@f3c9bd', 'magnifier@c6eb7a'],
+  'quiz-card': ['wallet@f3c9bd', 'phone@c6eb7a'],
+  'src-diia': ['government@fad8cf', 'phone@a9e3cd'],
+  'src-nbu': ['bank@a9c8f0'],
+  'src-fgvfo': ['magnifier@d8f28a', 'bank@f3c9bd'],
+  'src-ukrstat': ['chart@c6eb7a', 'calendar@d2e4fa'],
+  'src-mof': ['bond@a9c8f0', 'government@d8f28a'],
+  'src-nkcpfr': ['company@fad8cf', 'magnifier@a9e3cd'],
   'check-offer': ['checklist', 'red-flag'],
 };
 

@@ -6,6 +6,7 @@ import { Text } from '@/components/Text';
 import type { Folder, Material } from '@/data/library';
 import { colors } from '@/theme/tokens';
 import { STICKERS, type StickerName } from './stickers';
+import { TINTED, type TintedName } from './tinted';
 
 const FOLDER_BACK = 'M0 17.0333C0 7.6285 6.27 0 14 0H58C63 0 66 2.43333 69 7.3L74 14.6C76 18.25 79 19.4667 83 19.4667H158C165.73 19.4667 172 27.0952 172 36.5V146H0V17.0333Z';
 /** Preview cards on a folder: left, top and rotation from Figma. */
@@ -16,11 +17,11 @@ const PREVIEWS = [
 ] as const;
 
 /** Sticker clipped into a white card with a 2 px border, as in the Figma "Preview" frames. */
-export function Sticker({ name, w, h, r, rotate, raised, style }: { name: StickerName; w: number; h: number; r: number; rotate?: string; raised?: boolean; style?: object }) {
+export function Sticker({ name, w, h, r, rotate, raised, style }: { name: StickerName | TintedName; w: number; h: number; r: number; rotate?: string; raised?: boolean; style?: object }) {
   return (
     <View style={[{ width: w, height: h, borderRadius: r }, raised ? styles.raised : null, rotate ? { transform: [{ rotate }] } : null, style]}>
       <View style={[{ flex: 1, borderRadius: r, borderWidth: 2, borderColor: raised ? '#fff' : '#f7f9f7', backgroundColor: '#fff', overflow: 'hidden' }]}>
-        <Image source={STICKERS[name]} style={{ position: 'absolute', left: (w - h) / 2 - 2, top: -2, width: h, height: h }} contentFit="cover" />
+        <Image source={name in TINTED ? TINTED[name as TintedName] : STICKERS[name as StickerName]} style={{ position: 'absolute', left: (w - h) / 2 - 2, top: -2, width: h, height: h }} contentFit="cover" />
       </View>
     </View>
   );
@@ -63,7 +64,7 @@ export function FolderIcon({ folder }: { folder: Folder }) {
 }
 
 /** Material tile inside a folder: title, subtitle and one or two stickers peeking from the bottom right. */
-export function MaterialTile({ material, stickers, onPress }: { material: Material; stickers: StickerName[]; onPress: () => void }) {
+export function MaterialTile({ material, stickers, onPress }: { material: Material; stickers: (StickerName | TintedName)[]; onPress: () => void }) {
   const sub = material.subtitle ?? (material.minutes ? `${material.minutes} хв` : undefined);
   // Figma "Tile": 175×174, previews 48×48 tilted -6° / 6° in the bottom right corner.
   const pos = stickers.length > 1 ? [{ right: 49, bottom: 19, rotate: '-6deg' }, { right: 15, bottom: 10, rotate: '6deg' }] : [{ right: 15, bottom: 10, rotate: '6deg' }];

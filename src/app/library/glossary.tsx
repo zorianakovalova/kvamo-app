@@ -3,10 +3,11 @@ import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from '@/lib/insets';
 
-import { NavPill, SearchField, TermRow, openTerm } from '@/components/library/LibraryUI';
-import { PathBackground } from '@/components/PathBackground';
+import { Icon } from '@/components/Icon';
+import { FolderIcon } from '@/components/library/Folders';
+import { SearchField, TermRow, openTerm } from '@/components/library/LibraryUI';
 import { Text } from '@/components/Text';
-import { TERMS, searchTerms, termsLabel, type Term } from '@/data/library';
+import { FOLDERS, TERMS, searchTerms, termsLabel, type Term } from '@/data/library';
 import { colors, radius, space } from '@/theme/tokens';
 
 const firstLetter = (t: Term) => t.title[0].toLocaleUpperCase('uk');
@@ -23,6 +24,7 @@ function groupByLetter(list: Term[]) {
 }
 
 const LETTERS = groupByLetter(TERMS).map((g) => g.letter);
+const FOLDER = FOLDERS.find((f) => f.id === 'terms')!;
 
 export default function GlossaryScreen() {
   const insets = useSafeAreaInsets();
@@ -39,9 +41,18 @@ export default function GlossaryScreen() {
   };
 
   return (
-    <View style={{ flex: 1, paddingTop: insets.top }}>
-      <PathBackground />
-      <NavPill icon="chevronLeft" label="Назад" title="Словник" meta={termsLabel(TERMS.length)} onPress={() => (router.canGoBack() ? router.back() : router.replace('/library'))} />
+    <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: colors.backgroundTertiary }}>
+      <View style={styles.nav}>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/library'))} accessibilityRole="button" accessibilityLabel="Назад" hitSlop={8} style={styles.back}>
+          <Icon name="chevronLeft" size={24} strokeWidth={1.6} />
+        </Pressable>
+      </View>
+      <View style={styles.title}>
+        <FolderIcon folder={FOLDER} />
+        <Text variant="screenTitle" accessibilityRole="header">
+          Словник
+        </Text>
+      </View>
       <View style={styles.header}>
         <SearchField value={query} onChangeText={setQuery} placeholder="Знайти термін" style={{ marginHorizontal: space.lg }} />
         {!query ? (
@@ -58,10 +69,21 @@ export default function GlossaryScreen() {
       </View>
       <ScrollView ref={scroll} contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + space.xxl }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={{ gap: space.lg }}>
-          {groups.length ? (
+          {query.trim() && groups.length ? (
+            <View style={{ gap: space.sm }}>
+              <Text variant="display16" accessibilityRole="header" accessibilityLiveRegion="polite" style={{ paddingHorizontal: space.xl }}>
+                Знайдено {termsLabel(groups.reduce((n, g) => n + g.terms.length, 0))}
+              </Text>
+              <View style={{ gap: space.sm, paddingHorizontal: space.lg }}>
+                {groups.flatMap((g) => g.terms).map((t) => (
+                  <TermRow key={t.id} title={t.title} subtitle={t.short} onPress={() => openTerm(t.id)} />
+                ))}
+              </View>
+            </View>
+          ) : groups.length ? (
             groups.map((g) => (
               <View key={g.letter} style={{ gap: space.sm }} onLayout={(e) => (groupY.current[g.letter] = e.nativeEvent.layout.y)}>
-                <Text variant="numberSmall" accessibilityRole="header" style={{ paddingHorizontal: space.xl }}>
+                <Text variant="display16" accessibilityRole="header" style={{ paddingHorizontal: space.xl }}>
                   {g.letter}
                 </Text>
                 <View style={{ gap: space.sm, paddingHorizontal: space.lg }}>
@@ -72,7 +94,7 @@ export default function GlossaryScreen() {
               </View>
             ))
           ) : (
-            <Text variant="subheadline" color={colors.textSecondary} style={{ paddingHorizontal: space.xl }}>
+            <Text variant="text14" color={colors.textSecondary} style={{ paddingHorizontal: space.xl }}>
               Такого терміна поки немає. Спробуй інше слово.
             </Text>
           )}
@@ -83,6 +105,9 @@ export default function GlossaryScreen() {
 }
 
 const styles = StyleSheet.create({
+  nav: { height: 52, justifyContent: 'center', paddingHorizontal: space.lg },
+  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.borderGlass, alignItems: 'center', justifyContent: 'center' },
+  title: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: space.xl, paddingRight: space.lg, paddingVertical: space.md },
   header: { paddingTop: space.sm, paddingBottom: space.lg, gap: space.lg },
   body: {},
   letters: { gap: 4, paddingHorizontal: space.lg },

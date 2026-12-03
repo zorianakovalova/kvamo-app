@@ -14,7 +14,7 @@ import { colors, radius, space } from '@/theme/tokens';
 const FILTERS: { id: 'all' | MaterialKind; label: string }[] = [
   { id: 'all', label: 'Усі' },
   { id: 'article', label: 'Статті' },
-  { id: 'quiz', label: 'Квізи' },
+  { id: 'quiz', label: 'Міні-тести' },
   { id: 'sim', label: 'Симуляції' },
   { id: 'source', label: 'Джерела' },
   { id: 'checklist', label: 'Чеклісти' },
