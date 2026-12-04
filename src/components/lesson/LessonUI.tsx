@@ -8,7 +8,7 @@ import { GlassButton } from '@/components/GlassButton';
 import { Icon } from '@/components/Icon';
 import { BottomSheet, Callout } from '@/components/library/LibraryUI';
 import { Text } from '@/components/Text';
-import { ART, type Art, type Block } from '@/data/lessons';
+import { ART, type Art, type Block, type Obj } from '@/data/lessons';
 import { colors, radius, shadow, space } from '@/theme/tokens';
 
 export const LESSON = {
@@ -28,6 +28,7 @@ export function LessonFrame({
   onClose,
   footer,
   feedback,
+  scroll = true,
   children,
 }: {
   total?: number;
@@ -35,6 +36,8 @@ export function LessonFrame({
   onClose: () => void;
   footer?: ReactNode;
   feedback?: ReactNode;
+  /** Off while a card is dragged (Figma 3.6). */
+  scroll?: boolean;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -50,7 +53,7 @@ export function LessonFrame({
         ) : null}
         <GlassButton icon="close" label="Закрити" onPress={onClose} />
       </View>
-      <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.body} scrollEnabled={scroll} showsVerticalScrollIndicator={false}>
         {children}
       </ScrollView>
       {footer ? <View style={[styles.footer, { paddingBottom: insets.bottom + space.sm }]}>{footer}</View> : null}
@@ -160,6 +163,12 @@ function BlockView({ block: b }: { block: Block }) {
       return <Callout text={b.text} tone={b.tone} />;
     case 'message':
       return <Message text={b.text} />;
+    case 'card':
+      return (
+        <View style={styles.noteCard}>
+          <Text variant="text14">{b.text}</Text>
+        </View>
+      );
     case 'list':
       return (
         <View style={[styles.card, { paddingVertical: space.sm }]}>
@@ -426,17 +435,21 @@ export function FeedbackPanel({ tone, title, text, children }: { tone: Tone; tit
 }
 
 /** Top of a finished lesson: done cube with stars, title and the streak line. */
-/** Object pictures for answer tiles: grey backing when idle, white when chosen (Figma 1.4). */
-const OBJ = {
+/** Object pictures: grey backing when idle, white when chosen (Figma 1.4, 3.6). */
+export const OBJ: Record<Obj, number[]> = {
   house: [require('../../../assets/img/obj/house-edf1ee.png'), require('../../../assets/img/obj/house-ffffff.png')],
   'travel-pass': [require('../../../assets/img/obj/travel-pass-edf1ee.png'), require('../../../assets/img/obj/travel-pass-ffffff.png')],
   streaming: [require('../../../assets/img/obj/streaming-edf1ee.png'), require('../../../assets/img/obj/streaming-ffffff.png')],
   pills: [require('../../../assets/img/obj/pills-edf1ee.png'), require('../../../assets/img/obj/pills-ffffff.png')],
+  groceries: [require('../../../assets/img/obj/groceries-edf1ee.png')],
+  bus: [require('../../../assets/img/obj/bus-edf1ee.png')],
+  coffee: [require('../../../assets/img/obj/coffee-edf1ee.png')],
+  phone: [require('../../../assets/img/obj/phone-edf1ee.png')],
+  sneakers: [require('../../../assets/img/obj/sneakers-edf1ee.png')],
 };
-export type ObjName = keyof typeof OBJ;
 
 /** Square answer tile with an object picture (Figma 1.4 «Options grid»). */
-export function OptionTile({ label, icon, state, disabled, onPress }: { label: string; icon: ObjName; state: OptionState; disabled?: boolean; onPress?: () => void }) {
+export function OptionTile({ label, icon, state, disabled, onPress }: { label: string; icon: Obj; state: OptionState; disabled?: boolean; onPress?: () => void }) {
   const on = state !== 'idle';
   const tone = state === 'right' ? colors.brand : state === 'wrong' ? colors.error : colors.ink;
   return (
@@ -454,7 +467,7 @@ export function OptionTile({ label, icon, state, disabled, onPress }: { label: s
         pressed && { opacity: 0.85 },
       ]}
     >
-      <Image source={OBJ[icon][on ? 1 : 0]} style={{ width: 64, height: 64, borderRadius: 14 }} contentFit="cover" />
+      <Image source={OBJ[icon][on ? 1 : 0] ?? OBJ[icon][0]} style={{ width: 64, height: 64, borderRadius: 14 }} contentFit="cover" />
       <Text variant="text16Strong">{label}</Text>
       {on ? (
         <View style={[styles.tileControl, { backgroundColor: tone }]}>
@@ -605,6 +618,7 @@ const styles = StyleSheet.create({
   listItem: { flexDirection: 'row', gap: space.md, paddingVertical: space.md },
   stepItem: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
   num: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  noteCard: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: space.lg, paddingVertical: space.md },
   message: { backgroundColor: LESSON.messageBg, borderWidth: 1, borderColor: LESSON.message, borderRadius: radius.lg, paddingHorizontal: space.md, paddingVertical: space.sm },
   option: {
     minHeight: 56,

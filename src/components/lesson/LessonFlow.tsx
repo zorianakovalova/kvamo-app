@@ -1,16 +1,17 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Callout } from '@/components/library/LibraryUI';
 import { Text } from '@/components/Text';
-import type { CheckListStep, ContentStep, LessonContent, PlanStep, QuestionStep, RecordStep, SituationStep, SortStep, Step } from '@/data/lessons';
+import type { CheckListStep, ContentStep, LessonContent, PlanStep, QuestionStep, RecordStep, SituationStep, Step } from '@/data/lessons';
 import { plural, type Lesson, type Module } from '@/data/modules';
 import { useProfile } from '@/store/profile';
 import { dayKey, useProgress, type Stars as StarCount } from '@/store/progress';
-import { colors, radius, space } from '@/theme/tokens';
+import { colors, space } from '@/theme/tokens';
 import { CalcView } from './CalcView';
+import { SortView } from './SortView';
 import { ArtImage, Blocks, ChoiceChips, DataTable, DoneHeader, FeedbackPanel, fmt, Header, LessonFrame, Option, OptionTile, Split, Stats, UpNextCard, type OptionState } from './LessonUI';
 
 type Next = (mistake?: boolean, pretestRight?: boolean) => void;
@@ -206,67 +207,6 @@ function SituationView({ step, total, done, onNext, onClose }: StepProps<Situati
   );
 }
 
-function SortView({ step, total, done, onNext, onClose }: StepProps<SortStep>) {
-  const [placed, setPlaced] = useState<boolean[]>([]);
-  const [checked, setChecked] = useState(false);
-  const current = step.queue[placed.length];
-  const right = placed.every((need, i) => need === step.queue[i].need);
-  const basket = (need: boolean) => [
-    ...(need ? step.needs : step.wants),
-    ...step.queue.filter((_, i) => placed[i] === need).map((q) => [q.label, q.amount] as [string, number]),
-  ];
-  const put = (need: boolean) => current && setPlaced([...placed, need]);
-
-  const feedback = checked ? (
-    right ? (
-      <FeedbackPanel tone="right" title={step.right.title} text={step.right.text}>
-        <Button label="Далі" onPress={() => onNext()} />
-      </FeedbackPanel>
-    ) : (
-      <FeedbackPanel tone="wrong" title={step.wrong.title} text={step.wrong.text}>
-        <Button
-          label="Спробувати ще раз"
-          onPress={() => {
-            setPlaced([]);
-            setChecked(false);
-          }}
-        />
-      </FeedbackPanel>
-    )
-  ) : null;
-
-  return (
-    <LessonFrame total={total} done={done} onClose={onClose} footer={<Button label="Перевірити" disabled={!!current} onPress={() => setChecked(true)} />} feedback={feedback}>
-      <Header chips={step.chips} />
-      <Header title={step.title} />
-      <Blocks blocks={[{ t: 'text', text: step.text }]} />
-      {current ? <Option label={current.label} value={fmt(current.amount)} state="selected" /> : null}
-      {[true, false].map((need) => (
-        <Pressable
-          key={String(need)}
-          onPress={() => put(need)}
-          disabled={!current}
-          accessibilityRole="button"
-          accessibilityLabel={`${need ? 'Потреби' : 'Бажання'}: покласти сюди`}
-          style={({ pressed }) => [styles.basket, pressed && { opacity: 0.85 }]}
-        >
-          <Text variant="footnote" color={colors.textSecondary} style={{ paddingTop: space.lg, paddingBottom: 2 }}>
-            {need ? 'Потреби' : 'Бажання'}
-          </Text>
-          {basket(need).map(([label, amount], i, all) => (
-            <View key={label} style={[styles.basketRow, i < all.length - 1 && styles.divider]}>
-              <Text variant="body" style={{ flex: 1 }}>
-                {label}
-              </Text>
-              <Text variant="body">{fmt(amount)}</Text>
-            </View>
-          ))}
-        </Pressable>
-      ))}
-    </LessonFrame>
-  );
-}
-
 function PlanView({ step, total, done, onNext, onClose }: StepProps<PlanStep>) {
   const [preset, setPreset] = useState(0);
   const p = step.presets[preset];
@@ -362,7 +302,4 @@ function DoneView({ lesson, module, content, result, short }: { lesson: Lesson; 
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  basket: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: space.lg, paddingBottom: space.xs },
-  basketRow: { flexDirection: 'row', alignItems: 'center', minHeight: 47, paddingVertical: space.md },
-  divider: { borderBottomWidth: 1, borderBottomColor: 'rgba(11,16,13,0.1)' },
 });

@@ -14,6 +14,8 @@ export type Block =
   | { t: 'stats'; items: [string, string][]; /** Indexes of grey (secondary) numbers. */ dim?: number[] }
   | { t: 'callout'; text: string; tone?: 'key' | 'example' }
   | { t: 'message'; text: string }
+  /** White card with plain text (Figma 3.4 «Note»). */
+  | { t: 'card'; text: string }
   | { t: 'list'; items: [string, string][] }
   | { t: 'steps'; title?: string; items: [string, string][] }
   | { t: 'split'; items: { label: string; value: string; share: number }[] }
@@ -35,6 +37,9 @@ export type Art =
   | 'v-salary-split'
   | 'v-esv-tag'
   | 'needs-wants'
+  | 'v-receipt-needs'
+  | 'v-receipt-wants'
+  | 'v-two-levels'
   | 'cashback'
   | 'sit-m1-l1'
   | 'sit-m1-l2'
@@ -94,7 +99,7 @@ export type QuestionStep = Base & {
   /** Shown under the options before the check. */
   note?: string;
   /** Object pictures: options become a 2×2 tile grid (Figma 1.4). */
-  icons?: ('house' | 'travel-pass' | 'streaming' | 'pills')[];
+  icons?: Obj[];
   right: Feedback;
   /** Module 1 (Figma «Перевір себе · помилка»): a wrong answer shows «Не зовсім» with this text and «Далі», no retry. */
   explainWrong?: string;
@@ -112,13 +117,15 @@ export type SituationStep = Base & {
   options: { label: string; good: boolean; fb: Feedback }[];
 };
 
+/** Object picture from assets/img/obj (Figma «Illustration/Object»). */
+export type Obj = 'house' | 'travel-pass' | 'streaming' | 'pills' | 'groceries' | 'bus' | 'coffee' | 'phone' | 'sneakers';
+
+/** Drag-and-drop practice (Figma 3.6): every card goes into the needs or the wants basket. */
 export type SortStep = Base & {
   kind: 'sort';
   title: string;
   text: string;
-  needs: [string, number][];
-  wants: [string, number][];
-  queue: { label: string; amount: number; need: boolean }[];
+  items: { label: string; amount: number; icon: Obj; need: boolean }[];
   right: Feedback;
   wrong: Feedback;
 };
