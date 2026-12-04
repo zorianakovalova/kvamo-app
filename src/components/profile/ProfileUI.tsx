@@ -12,7 +12,6 @@ import { Text } from '@/components/Text';
 import type { Badge } from '@/data/badges';
 import type { Module } from '@/data/modules';
 import { Sticker } from '@/components/library/Folders';
-import { LessonBook } from '@/components/path/LessonBook';
 import { useBadges } from '@/lib/badges';
 import { dayKey, useProgress } from '@/store/progress';
 import { colors, fonts, palette, radius, space } from '@/theme/tokens';
@@ -62,33 +61,21 @@ export function StatCards({ items }: { items: { value: string; label: string; on
   );
 }
 
-const SHORT = ['Бюджет', 'Заощадження', 'Інвестування'];
-
-/** "Прогрес навчання": one white row per module with a mini lesson book and a progress bar. */
+/** "Прогрес навчання" (Figma 503:13592): white row with "Модуль N", "done з total" and a 4 px progress bar. */
 export function ModuleProgressRow({ module, done, onPress }: { module: Module; done: number; onPress: () => void }) {
   const total = module.lessons.length;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Модуль ${module.number}: пройдено ${done} з ${total}`} style={({ pressed }) => [styles.moduleRow, pressed && { opacity: 0.85 }]}>
-      <View style={{ width: 52, height: 62 }}>
-        <LessonBook moduleId={module.id} index={Math.min(done, total - 1)} state={done ? 'done' : 'locked'} scale={0.4} badge={false} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <Text variant="text16Strong" style={{ flex: 1 }}>
+          Модуль {module.number}
+        </Text>
+        <Text variant="text14Strong">
+          {done} з {total}
+        </Text>
       </View>
-      <View style={{ flex: 1, gap: 6 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm }}>
-          <View style={{ flex: 1 }}>
-            <Text variant="caption" color={colors.textSecondary}>
-              Модуль {module.number}
-            </Text>
-            <Text variant="text16Strong" numberOfLines={1}>
-              {SHORT[module.number - 1] ?? module.title}
-            </Text>
-          </View>
-          <Text variant="captionStrong">
-            {done} з {total}
-          </Text>
-        </View>
-        <View style={styles.bar}>
-          <View style={[styles.barFill, { width: `${total ? (100 * done) / total : 0}%` }]} />
-        </View>
+      <View style={styles.bar}>
+        <View style={[styles.barFill, { width: `${total ? (100 * done) / total : 0}%` }]} />
       </View>
     </Pressable>
   );
@@ -466,9 +453,9 @@ const styles = StyleSheet.create({
   badge: { flex: 1, alignItems: 'center' },
   lock: { backgroundColor: colors.glassStrong, borderWidth: 1, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   stat: { position: 'absolute', left: 0, right: 0, top: 20, height: 104, borderRadius: 16, padding: 12, justifyContent: 'flex-end' },
-  moduleRow: { minHeight: 82, borderRadius: 16, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10, paddingLeft: 12, paddingRight: 16 },
-  bar: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' },
-  barFill: { height: 6, borderRadius: 3, backgroundColor: '#121612' },
+  moduleRow: { borderRadius: 16, backgroundColor: '#fff', gap: 6, paddingVertical: 12, paddingHorizontal: 16 },
+  bar: { height: 4, borderRadius: 3, backgroundColor: '#dfe5e1', overflow: 'hidden' },
+  barFill: { height: 4, borderRadius: 3, backgroundColor: '#121612' },
   notebook: { borderRadius: 20, backgroundColor: palette.gray[50] },
   notebookHead: { flexDirection: 'row', alignItems: 'center', paddingTop: 12, paddingHorizontal: 20, paddingBottom: 20 },
   sheetProgress: { marginTop: space.lg, backgroundColor: '#fff', borderRadius: 16, padding: 16, gap: 14 },
