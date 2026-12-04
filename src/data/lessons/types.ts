@@ -46,6 +46,13 @@ export type Art =
   | 'v-rule-503020'
   | 'v-pay-day'
   | 'v-cake-split'
+  | 'v-receipt-tuesday'
+  | 'v-receipt-week'
+  | 'v-record-steps'
+  | 'v-two-ways'
+  | 'v-purchase'
+  | 'v-receipt-day'
+  | 'v-day-split'
   | 'cashback'
   | 'sit-m1-l1'
   | 'sit-m1-l2'
@@ -141,8 +148,9 @@ export type PlanStep = Base & { kind: 'plan'; title: string; income: number; pre
 export type RecordStep = Base & {
   kind: 'record';
   title: string;
-  amount: string;
-  caption: string;
+  /** Purchase card picture (Figma 5.6 «Purchase»). */
+  art: Art;
+  alt: string;
   categories: string[];
   cta: string;
 };

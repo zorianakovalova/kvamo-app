@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { Callout } from '@/components/library/LibraryUI';
+import { Callout, FilterChip } from '@/components/library/LibraryUI';
 import { Text } from '@/components/Text';
 import type { CheckListStep, ContentStep, LessonContent, PlanStep, QuestionStep, RecordStep, SituationStep, Step } from '@/data/lessons';
 import { plural, type Lesson, type Module } from '@/data/modules';
@@ -12,7 +12,7 @@ import { dayKey, useProgress, type Stars as StarCount } from '@/store/progress';
 import { colors, space } from '@/theme/tokens';
 import { CalcView } from './CalcView';
 import { SortView } from './SortView';
-import { ArtImage, Blocks, ChoiceChips, DataTable, DoneHeader, FeedbackPanel, fmt, Header, LessonFrame, Option, OptionTile, ShareCard, ShareChips, Stats, UpNextCard, type OptionState } from './LessonUI';
+import { ArtImage, Blocks, DataTable, DoneHeader, FeedbackPanel, fmt, Header, LessonFrame, Option, OptionTile, ShareCard, ShareChips, Stats, UpNextCard, type OptionState } from './LessonUI';
 
 type Next = (mistake?: boolean, pretestRight?: boolean) => void;
 type StepProps<S> = { step: S; total: number; done: number; onNext: Next; onClose: () => void };
@@ -231,10 +231,26 @@ function RecordView({ step, total, done, onNext, onClose }: StepProps<RecordStep
     <LessonFrame total={total} done={done} onClose={onClose} footer={<Button label={step.cta} onPress={() => onNext()} />}>
       <Header chips={step.chips} />
       <Header title={step.title} />
-      <Stats items={[[step.amount, step.caption]]} />
-      <ChoiceChips label="Категорія" items={step.categories} value={category} onChange={setCategory} />
-      <ChoiceChips label="Це" items={['Потреба', 'Бажання']} value={kind} onChange={setKind} />
+      <ArtImage art={step.art} alt={step.alt} />
+      <ChipGroup label="Категорія" items={step.categories} value={category} onChange={setCategory} />
+      <ChipGroup label="Це" items={['Потреба', 'Бажання']} value={kind} onChange={setKind} />
     </LessonFrame>
+  );
+}
+
+/** Labelled filter chips (Figma 5.6). */
+function ChipGroup({ label, items, value, onChange }: { label: string; items: string[]; value: number; onChange: (i: number) => void }) {
+  return (
+    <View style={{ gap: space.md }}>
+      <Text variant="text16" color={colors.textSecondary} style={{ paddingHorizontal: 4 }}>
+        {label}
+      </Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        {items.map((it, i) => (
+          <FilterChip key={it} label={it} selected={i === value} onPress={() => onChange(i)} />
+        ))}
+      </View>
+    </View>
   );
 }
 
