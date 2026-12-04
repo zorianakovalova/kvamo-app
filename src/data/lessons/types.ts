@@ -53,6 +53,12 @@ export type Art =
   | 'v-purchase'
   | 'v-receipt-day'
   | 'v-day-split'
+  | 'v-traps'
+  | 'v-receipt-subs'
+  | 'v-cashback-numbers'
+  | 'v-jacket'
+  | 'v-receipt-jacket'
+  | 'v-rule-24h'
   | 'cashback'
   | 'sit-m1-l1'
   | 'sit-m1-l2'
@@ -155,7 +161,15 @@ export type RecordStep = Base & {
   cta: string;
 };
 
-export type CheckListStep = Base & { kind: 'checklist'; title: string; items: [string, number][]; checked: number[]; caption: string };
+/** Subscriptions practice (Figma 6.7): tiles to mark, one «Інше» tile opens a sheet to add your own. */
+export type SubsStep = Base & {
+  kind: 'subs';
+  title: string;
+  items: { label: string; amount: number; icon: Obj | 'cloud' }[];
+  /** Position of the «Інше» tile in the grid. */
+  other: number;
+  note: string;
+};
 
 /** Values the learner entered in a calculator practice. */
 export type CalcState = { values: number[]; to: number[]; text: string; on: boolean[]; choice: number; flag: boolean; picks: number[] };
@@ -185,7 +199,7 @@ export type CalcStep = Base & {
   result: (s: CalcState) => { title?: string; text?: string; blocks: Block[]; cta?: string; save?: { label: string; id: string } };
 };
 
-export type Step = ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | CheckListStep | CalcStep;
+export type Step = ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep;
 
 export type Done = {
   title?: string;

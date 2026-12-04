@@ -5,14 +5,15 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Callout, FilterChip } from '@/components/library/LibraryUI';
 import { Text } from '@/components/Text';
-import type { CheckListStep, ContentStep, LessonContent, PlanStep, QuestionStep, RecordStep, SituationStep, Step } from '@/data/lessons';
-import { plural, type Lesson, type Module } from '@/data/modules';
+import type { ContentStep, LessonContent, PlanStep, QuestionStep, RecordStep, SituationStep, Step } from '@/data/lessons';
+import type { Lesson, Module } from '@/data/modules';
 import { useProfile } from '@/store/profile';
 import { dayKey, useProgress, type Stars as StarCount } from '@/store/progress';
 import { colors, space } from '@/theme/tokens';
 import { CalcView } from './CalcView';
 import { SortView } from './SortView';
-import { ArtImage, Blocks, DataTable, DoneHeader, FeedbackPanel, fmt, Header, LessonFrame, Option, OptionTile, ShareCard, ShareChips, Stats, UpNextCard, type OptionState } from './LessonUI';
+import { SubsView } from './SubsView';
+import { ArtImage, Blocks, DataTable, DoneHeader, FeedbackPanel, Header, LessonFrame, Option, OptionTile, ShareCard, ShareChips, UpNextCard, type OptionState } from './LessonUI';
 
 type Next = (mistake?: boolean, pretestRight?: boolean) => void;
 type StepProps<S> = { step: S; total: number; done: number; onNext: Next; onClose: () => void };
@@ -69,8 +70,8 @@ export function LessonFlow({ lesson, module, content, short }: { lesson: Lesson;
       return <PlanView key={index} step={step} {...props} />;
     case 'record':
       return <RecordView key={index} step={step} {...props} />;
-    case 'checklist':
-      return <CheckListView key={index} step={step} {...props} />;
+    case 'subs':
+      return <SubsView key={index} step={step} {...props} />;
     case 'calc':
       return <CalcView key={index} step={step} {...props} onNext={() => next()} />;
   }
@@ -251,30 +252,6 @@ function ChipGroup({ label, items, value, onChange }: { label: string; items: st
         ))}
       </View>
     </View>
-  );
-}
-
-function CheckListView({ step, total, done, onNext, onClose }: StepProps<CheckListStep>) {
-  const [checked, setChecked] = useState(step.checked);
-  const sum = checked.reduce((s, i) => s + step.items[i][1], 0);
-  const n = checked.length;
-  const toggle = (i: number) => setChecked(checked.includes(i) ? checked.filter((x) => x !== i) : [...checked, i].sort());
-  return (
-    <LessonFrame
-      total={total}
-      done={done}
-      onClose={onClose}
-      footer={<Button label={n ? `Скасувати ${n} ${plural(n, 'підписку', 'підписки', 'підписок')}` : 'Далі'} onPress={() => onNext()} />}
-    >
-      <Header chips={step.chips} />
-      <Header title={step.title} />
-      <View style={{ gap: space.sm }}>
-        {step.items.map(([label, amount], i) => (
-          <Option key={label} checkbox label={label} value={fmt(amount)} state={checked.includes(i) ? 'selected' : 'idle'} onPress={() => toggle(i)} />
-        ))}
-      </View>
-      <Stats items={[[fmt(sum), step.caption]]} />
-    </LessonFrame>
   );
 }
 

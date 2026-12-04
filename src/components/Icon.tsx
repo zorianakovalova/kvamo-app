@@ -26,7 +26,8 @@ export type IconName =
   | 'external'
   | 'compass'
   | 'bookmark'
-  | 'bookmarkOutline';
+  | 'bookmarkOutline'
+  | 'plus';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
@@ -93,6 +94,7 @@ export function Icon({ name, size = 24, color = colors.textPrimary, strokeWidth 
       {name === 'bell' && <Path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" {...p} />}
       {name === 'play' && <Path d="M7 4.5v15l12-7.5z" {...p} />}
       {name === 'close' && <Path d="M6 6l12 12M18 6 6 18" {...p} />}
+      {name === 'plus' && <Path d="M12 4v16M4 12h16" {...p} />}
       {name === 'check' && <Path d="M20 6 9 17l-5-5" {...p} />}
       {name === 'chevronLeft' && <Path d="m15 18-6-6 6-6" {...p} />}
       {name === 'chevronRight' && <Path d="m9 18 6-6-6-6" {...p} />}
