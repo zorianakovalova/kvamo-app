@@ -13,7 +13,7 @@ import { markViewed } from '@/store/saved';
 import { colors, space } from '@/theme/tokens';
 
 const CARD_W = 325;
-const CARD_H = 616;
+const CARD_H = 612;
 const GAP = 12;
 
 /** Kvamo story: the cards follow the finger like a gallery and settle on the next or previous one; the neighbours peek from the edges as in Figma. */
@@ -64,8 +64,8 @@ export default function StoryScreen() {
   return (
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom + space.lg }]}>
       <View style={styles.nav}>
-        <ProgressPill total={story.cards.length} done={i + 1} />
         <GlassButton icon="close" label="Закрити" onPress={close} />
+        <ProgressPill total={story.cards.length} done={i + 1} />
       </View>
       <View style={styles.stage} {...responder.panHandlers}>
         <Animated.View pointerEvents="none" style={{ flexDirection: 'row', gap: GAP, paddingLeft: side, transform: [{ translateX: pos }] }}>
@@ -95,8 +95,8 @@ export default function StoryScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.backgroundTertiary },
-  nav: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.sm },
-  stage: { height: CARD_H, marginTop: space.md, overflow: 'hidden' },
-  foot: { paddingHorizontal: space.lg, marginTop: space.md, minHeight: 56, justifyContent: 'center' },
-  hint: { alignSelf: 'center', paddingVertical: space.sm },
+  nav: { height: 52, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg },
+  stage: { height: CARD_H, marginTop: space.lg, overflow: 'hidden' },
+  foot: { paddingHorizontal: space.lg, marginTop: space.lg, minHeight: 56 },
+  hint: { alignSelf: 'center' },
 });

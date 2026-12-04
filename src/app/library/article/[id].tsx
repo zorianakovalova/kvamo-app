@@ -43,7 +43,7 @@ export default function ArticleScreen() {
             {material.title}
           </Text>
         </View>
-        <Image source={article.hero} style={styles.hero} contentFit="cover" accessibilityIgnoresInvertColors />
+        {article.heroLast ? null : <Image source={article.hero} style={styles.hero} contentFit="cover" accessibilityIgnoresInvertColors />}
 
         <Text variant="text16" style={styles.padText}>
           {article.intro}
@@ -55,8 +55,22 @@ export default function ArticleScreen() {
           <Image key={i} source={v.src} style={[styles.visual, { aspectRatio: v.ratio, marginHorizontal: v.inset ?? 0 }]} contentFit="contain" accessibilityLabel={v.alt} />
         ))}
         <Text variant="text16" style={styles.padText}>
-          {article.text}
+          {article.text.split('\n\n').map((para, k, all) => {
+            const nl = para.indexOf('\n');
+            const tail = k < all.length - 1 ? '\n\n' : '';
+            return nl > 0 ? (
+              <Text key={k} variant="text16">
+                <Text variant="text16Strong">{para.slice(0, nl)}</Text>
+                {para.slice(nl) + tail}
+              </Text>
+            ) : (
+              <Text key={k} variant="text16">
+                {para + tail}
+              </Text>
+            );
+          })}
         </Text>
+        {article.heroLast ? <Image source={article.hero} style={styles.hero} contentFit="cover" accessibilityIgnoresInvertColors /> : null}
       </ScrollView>
     </View>
   );
