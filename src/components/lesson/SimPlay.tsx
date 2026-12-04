@@ -76,7 +76,6 @@ function ResultView({ result, onAgain }: { result: SimResult; onAgain: () => voi
   const toLibrary = () => (router.canGoBack() ? router.back() : router.replace('/library'));
   return (
     <LessonFrame
-      closeRight
       onClose={toLibrary}
       footer={
         <>
@@ -144,7 +143,7 @@ export function SimPlay({ def, show }: { def: SimDef; show?: SimResult }) {
 
   if (phase === 'intro') {
     return (
-      <LessonFrame closeRight onClose={close} footer={<Button label={def.cta} onPress={() => setPhase('play')} />}>
+      <LessonFrame onClose={close} footer={<Button label={def.cta} onPress={() => setPhase('play')} />}>
         <Image source={HERO} style={styles.hero} contentFit="contain" accessibilityIgnoresInvertColors />
         <View style={{ gap: space.sm }}>
           <Text variant="title1" accessibilityRole="header" style={{ paddingHorizontal: 4 }}>
@@ -187,12 +186,11 @@ export function SimPlay({ def, show }: { def: SimDef; show?: SimResult }) {
     <LessonFrame
       total={total}
       done={Math.min(shown, total)}
-      closeRight
       onClose={close}
       footer={<Button label="Обрати" disabled={picked === null} onPress={choose} />}
       feedback={
         risk ? (
-          <FeedbackPanel tone="risk" strongText title={risk.title} text={risk.text}>
+          <FeedbackPanel tone="risk" title={risk.title} text={risk.text}>
             <Button
               label="Далі"
               onPress={() => {

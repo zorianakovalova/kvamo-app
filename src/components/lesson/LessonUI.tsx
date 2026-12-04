@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from '@/lib/insets';
@@ -8,7 +7,6 @@ import { Button } from '@/components/Button';
 import { GlassButton } from '@/components/GlassButton';
 import { Icon } from '@/components/Icon';
 import { BottomSheet, Callout } from '@/components/library/LibraryUI';
-import { Cube } from '@/components/path/Cube';
 import { Text } from '@/components/Text';
 import { ART, type Art, type Block } from '@/data/lessons';
 import { colors, radius, shadow, space } from '@/theme/tokens';
@@ -23,7 +21,7 @@ export const LESSON = {
   lime: '#e9f57c',
 };
 
-/** Lesson screen frame from Figma: tertiary background, close button with a segmented progress pill, body, footer and an optional feedback panel. */
+/** Lesson screen frame from Figma: tertiary background, segmented progress pill with the close button on the right, body, footer and an optional feedback panel (no scrim). */
 export function LessonFrame({
   total,
   done,
@@ -31,10 +29,7 @@ export function LessonFrame({
   footer,
   feedback,
   children,
-  closeRight,
 }: {
-  /** Simulations (Figma «Інтро», steps, result): the close button sits on the right. */
-  closeRight?: boolean;
   total?: number;
   done?: number;
   onClose: () => void;
@@ -45,8 +40,7 @@ export function LessonFrame({
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <View style={[styles.nav, closeRight && { justifyContent: 'flex-end' }]}>
-        {closeRight ? null : <GlassButton icon="close" label="Закрити" onPress={onClose} />}
+      <View style={[styles.nav, { justifyContent: 'flex-end' }]}>
         {total ? (
           <View style={styles.progressPill} accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: total, now: done ?? 0 }}>
             {Array.from({ length: total }, (_, i) => (
@@ -54,7 +48,7 @@ export function LessonFrame({
             ))}
           </View>
         ) : null}
-        {closeRight ? <GlassButton icon="close" label="Закрити" onPress={onClose} /> : null}
+        <GlassButton icon="close" label="Закрити" onPress={onClose} />
       </View>
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         {children}
@@ -62,8 +56,8 @@ export function LessonFrame({
       {footer ? <View style={[styles.footer, { paddingBottom: insets.bottom + space.sm }]}>{footer}</View> : null}
       {feedback ? (
         <View style={StyleSheet.absoluteFill}>
-          {/* Library simulations (Figma 29–34) show the risk sheet without dimming the screen. */}
-          <View style={[styles.scrim, closeRight && { backgroundColor: 'transparent' }]} />
+          {/* Figma shows the feedback sheet without dimming; this layer only blocks taps on the screen behind. */}
+          <View style={StyleSheet.absoluteFill} />
           <View style={{ flex: 1 }} />
           {feedback}
         </View>
@@ -85,11 +79,11 @@ export function Header({ chips, count, title, display, sub }: { chips?: string[]
       ) : null}
       {title ? (
         <View style={{ paddingHorizontal: 4, gap: 4 }}>
-          <Text variant={display ? 'displaySmall' : 'title2'} accessibilityRole="header">
+          <Text variant={display ? 'displaySmall' : 'text20Strong'} accessibilityRole="header">
             {title}
           </Text>
           {sub ? (
-            <Text variant="body" color={colors.textSecondary}>
+            <Text variant="text16" color={colors.textSecondary}>
               {sub}
             </Text>
           ) : null}
@@ -102,14 +96,23 @@ export function Header({ chips, count, title, display, sub }: { chips?: string[]
 export function LessonChip({ label }: { label: string }) {
   return (
     <View style={styles.chip}>
-      <Text variant="subheadline">{label}</Text>
+      <Text variant="text14">{label}</Text>
     </View>
   );
 }
 
-export function ArtImage({ art }: { art: Art }) {
+export function ArtImage({ art, alt }: { art: Art; alt?: string }) {
   const a = ART[art];
-  return <Image source={a.src} style={{ width: '100%', aspectRatio: a.ratio, borderRadius: radius.lg }} contentFit="cover" accessibilityIgnoresInvertColors />;
+  return (
+    <Image
+      source={a.src}
+      style={{ width: '100%', aspectRatio: a.ratio, borderRadius: radius.lg }}
+      contentFit="cover"
+      accessible={!!alt}
+      accessibilityLabel={alt}
+      accessibilityIgnoresInvertColors
+    />
+  );
 }
 
 export function Blocks({ blocks }: { blocks: Block[] }) {
@@ -124,9 +127,11 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
 
 function BlockView({ block: b }: { block: Block }) {
   switch (b.t) {
+    case 'art':
+      return <ArtImage art={b.art} alt={b.alt} />;
     case 'text':
       return (
-        <Text variant="body" color={colors.textSecondary} style={{ paddingHorizontal: 4 }}>
+        <Text variant="text16" color={colors.textSecondary} style={{ paddingHorizontal: 4 }}>
           {b.text}
         </Text>
       );
@@ -143,7 +148,7 @@ function BlockView({ block: b }: { block: Block }) {
         <View style={styles.helper}>
           <Image source={require('../../../assets/img/lesson/helper.png')} style={styles.helperAvatar} contentFit="cover" />
           <View style={styles.bubble}>
-            <Text variant="subheadline">{b.text}</Text>
+            <Text variant="text14">{b.text}</Text>
           </View>
         </View>
       );
@@ -166,8 +171,8 @@ function BlockView({ block: b }: { block: Block }) {
                 </Text>
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <Text variant="headline">{title}</Text>
-                <Text variant="subheadline" color={colors.textSecondary}>
+                <Text variant="text16Strong">{title}</Text>
+                <Text variant="text14" color={colors.textSecondary}>
                   {text}
                 </Text>
               </View>
@@ -269,10 +274,10 @@ export function DataTable({ title, rows, total, onRowPress }: { title?: string; 
             accessibilityRole={onRowPress ? 'button' : undefined}
             style={({ pressed }) => [styles.row, !last && styles.divider, pressed && { opacity: 0.7 }]}
           >
-            <Text variant={strong ? 'headline' : 'body'} style={{ flex: 1 }}>
+            <Text variant={strong ? 'text14Strong' : 'text14'} style={{ flex: 1 }}>
               {label}
             </Text>
-            <Text variant={strong ? 'headline' : 'body'} style={{ textAlign: 'right', maxWidth: '55%' }}>
+            <Text variant={strong ? 'text14Strong' : 'text14'} style={{ textAlign: 'right', maxWidth: '55%' }}>
               {value}
             </Text>
           </Pressable>
@@ -293,7 +298,7 @@ export function Stats({ items, dim }: { items: [string, string][]; dim?: number[
           <Text variant="displayLarge" color={dim?.includes(i) ? colors.textSecondary : colors.textPrimary} adjustsFontSizeToFit numberOfLines={1} style={fit(value)}>
             {value}
           </Text>
-          <Text variant="subheadline" color={colors.textSecondary}>
+          <Text variant="text14" color={colors.textSecondary}>
             {caption}
           </Text>
         </View>
@@ -305,7 +310,7 @@ export function Stats({ items, dim }: { items: [string, string][]; dim?: number[
 export function Message({ text }: { text: string }) {
   return (
     <View style={styles.message}>
-      <Text variant="subheadline" color={LESSON.message}>
+      <Text variant="text14" color={LESSON.message}>
         {text}
       </Text>
     </View>
@@ -372,11 +377,11 @@ export function Option({
         </View>
       )}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="bodyMedium" color={ink ? colors.textInverse : colors.textPrimary}>
+        <Text variant="text16Medium" color={ink ? colors.textInverse : colors.textPrimary}>
           {label}
         </Text>
         {sub ? (
-          <Text variant="subheadline" color={ink ? 'rgba(247,249,247,0.7)' : colors.textSecondary}>
+          <Text variant="text14" color={ink ? 'rgba(247,249,247,0.7)' : colors.textSecondary}>
             {sub}
           </Text>
         ) : null}
@@ -399,7 +404,7 @@ const AVATAR = {
 };
 
 /** Answer feedback panel: Unbounded title in the tone colour, mascot on the top right, actions below. */
-export function FeedbackPanel({ tone, title, text, children, strongText }: { tone: Tone; title: string; text: string; children: ReactNode; /** Library simulations: 16 px ink explanation. */ strongText?: boolean }) {
+export function FeedbackPanel({ tone, title, text, children }: { tone: Tone; title: string; text: string; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const color = tone === 'right' ? colors.brand : tone === 'wrong' ? colors.error : LESSON.risk;
   return (
@@ -411,7 +416,7 @@ export function FeedbackPanel({ tone, title, text, children, strongText }: { ton
           </Text>
           <Image source={AVATAR[tone]} style={styles.avatar} contentFit="cover" />
         </View>
-        <Text variant={strongText ? 'text16' : 'subheadline'} color={strongText ? colors.textPrimary : colors.textSecondary}>
+        <Text variant="text16">
           {text}
         </Text>
       </View>
@@ -421,10 +426,61 @@ export function FeedbackPanel({ tone, title, text, children, strongText }: { ton
 }
 
 /** Top of a finished lesson: done cube with stars, title and the streak line. */
-export function DoneHeader({ title, stars, streak, sub }: { title: string; stars?: number; streak?: boolean; sub?: string }) {
+/** Object pictures for answer tiles: grey backing when idle, white when chosen (Figma 1.4). */
+const OBJ = {
+  house: [require('../../../assets/img/obj/house-edf1ee.png'), require('../../../assets/img/obj/house-ffffff.png')],
+  'travel-pass': [require('../../../assets/img/obj/travel-pass-edf1ee.png'), require('../../../assets/img/obj/travel-pass-ffffff.png')],
+  streaming: [require('../../../assets/img/obj/streaming-edf1ee.png'), require('../../../assets/img/obj/streaming-ffffff.png')],
+  pills: [require('../../../assets/img/obj/pills-edf1ee.png'), require('../../../assets/img/obj/pills-ffffff.png')],
+};
+export type ObjName = keyof typeof OBJ;
+
+/** Square answer tile with an object picture (Figma 1.4 «Options grid»). */
+export function OptionTile({ label, icon, state, disabled, onPress }: { label: string; icon: ObjName; state: OptionState; disabled?: boolean; onPress?: () => void }) {
+  const on = state !== 'idle';
+  const tone = state === 'right' ? colors.brand : state === 'wrong' ? colors.error : colors.ink;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: on, disabled }}
+      accessibilityLabel={state === 'right' ? `${label}, правильна відповідь` : state === 'wrong' ? `${label}, неправильна відповідь` : label}
+      style={({ pressed }) => [
+        styles.tile,
+        on && { borderColor: tone, borderWidth: 1.5 },
+        state === 'right' && { backgroundColor: LESSON.rightBg },
+        state === 'wrong' && { backgroundColor: LESSON.wrongBg },
+        pressed && { opacity: 0.85 },
+      ]}
+    >
+      <Image source={OBJ[icon][on ? 1 : 0]} style={{ width: 64, height: 64, borderRadius: 14 }} contentFit="cover" />
+      <Text variant="text16Strong">{label}</Text>
+      {on ? (
+        <View style={[styles.tileControl, { backgroundColor: tone }]}>
+          <Icon name={state === 'wrong' ? 'close' : 'check'} size={14} color="#fff" strokeWidth={2.5} />
+        </View>
+      ) : (
+        <View style={[styles.tileControl, styles.controlIdle]} />
+      )}
+    </Pressable>
+  );
+}
+
+/** Rating art (Figma «Rating · Result»): earned stars gold, the rest grey. */
+const RATING = [
+  require('../../../assets/img/rating/r0.png'),
+  require('../../../assets/img/rating/r1.png'),
+  require('../../../assets/img/rating/r2.png'),
+  require('../../../assets/img/rating/r3.png'),
+];
+
+/** Top of a finished lesson (Figma «Заняття пройдено»): star rating and title. */
+export function DoneHeader({ title, stars, sub }: { title: string; stars?: number; streak?: boolean; sub?: string }) {
+  const n = Math.max(0, Math.min(3, stars ?? 3));
   return (
     <View style={{ alignItems: 'center', gap: space.sm }}>
-      <Cube state="done" stars={stars ?? 3} />
+      <Image source={RATING[n]} style={{ width: 225, height: 97, marginVertical: space.sm }} contentFit="contain" accessibilityLabel={`${n} з 3 зірок`} />
       <Text variant="title1" accessibilityRole="header" style={{ textAlign: 'center' }}>
         {title}
       </Text>
@@ -433,7 +489,6 @@ export function DoneHeader({ title, stars, streak, sub }: { title: string; stars
           {sub}
         </Text>
       ) : null}
-      {streak ? <StreakLine /> : null}
     </View>
   );
 }
@@ -447,21 +502,17 @@ export function StreakLine() {
   );
 }
 
-/** Lime "next lesson" card with its start button. */
+/** White "next lesson" card with its start button (Figma «Up next card»). */
 export function UpNextCard({ chip, minutes, title, cta, onPress }: { chip: string; minutes: number; title: string; cta: string; onPress: () => void }) {
   return (
-    <LinearGradient colors={['#f6fbb0', LESSON.lime]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.upNext}>
+    <View style={styles.upNext}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text variant="subheadline" color={colors.textSecondary}>
-          {chip}
-        </Text>
-        <Text variant="subheadline" color={colors.textSecondary}>
-          {minutes} хв
-        </Text>
+        <Text variant="text14">{chip}</Text>
+        <Text variant="text14">{minutes} хв</Text>
       </View>
-      <Text variant="numberSmall">{title}</Text>
+      <Text variant="display16">{title}</Text>
       <Button label={cta} onPress={onPress} style={{ marginTop: space.sm }} />
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -536,7 +587,6 @@ const styles = StyleSheet.create({
   segment: { flex: 1, height: 6, borderRadius: radius.sm, backgroundColor: colors.progressTodo },
   body: { paddingTop: space.xxl, paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.lg },
   footer: { paddingTop: space.lg, paddingHorizontal: space.lg, gap: space.sm },
-  scrim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(11,16,13,0.24)' },
   chips: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   chip: {
     borderRadius: radius.pill,
@@ -584,7 +634,9 @@ const styles = StyleSheet.create({
   },
   feedbackHeader: { flexDirection: 'row', alignItems: 'flex-end', minHeight: 30 },
   avatar: { position: 'absolute', right: 0, bottom: 0, width: 90, height: 90 },
-  upNext: { borderRadius: radius.xxl, padding: space.lg, gap: space.sm, borderWidth: 1, borderColor: '#f6fbb0' },
+  tile: { width: '48%', flexGrow: 1, minHeight: 147, justifyContent: 'center', gap: space.sm, padding: 12, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: 'rgba(20,35,26,0.06)' },
+  tileControl: { position: 'absolute', top: 12, right: 12, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  upNext: { borderRadius: radius.lg, padding: space.lg, gap: space.sm, backgroundColor: colors.surface },
   choiceSmall: { height: 28, paddingHorizontal: space.md },
   compareRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, paddingVertical: space.sm },
   choice: { height: 36, paddingHorizontal: space.lg, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.surface, justifyContent: 'center' },

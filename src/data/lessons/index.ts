@@ -21,6 +21,10 @@ export const monthSim = (id: string) => MONTH_SIMS[id];
 /** Illustrations exported from Figma at 3x; ratio is width / height. */
 export const ART: Record<Art, { src: number; ratio: number }> = {
   'story-m1': { src: require('../../../assets/img/lesson/story-m1.png'), ratio: 361 / 164 },
+  'pretest-salary': { src: require('../../../assets/img/lesson/pretest-salary.png'), ratio: 361 / 96 },
+  'v-contract': { src: require('../../../assets/img/lesson/v-contract.png'), ratio: 361 / 363 },
+  'v-salary-split': { src: require('../../../assets/img/lesson/v-salary-split.png'), ratio: 361 / 321 },
+  'v-esv-tag': { src: require('../../../assets/img/lesson/v-esv-tag.png'), ratio: 361 / 359 },
   'hero-payslip': { src: require('../../../assets/img/lesson/hero-payslip.png'), ratio: 361 / 150 },
   'needs-wants': { src: require('../../../assets/img/lesson/needs-wants.png'), ratio: 361 / 150 },
   cashback: { src: require('../../../assets/img/lesson/cashback.png'), ratio: 361 / 120 },

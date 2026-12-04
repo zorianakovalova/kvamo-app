@@ -11,7 +11,7 @@ import { useProfile } from '@/store/profile';
 import { dayKey, useProgress, type Stars as StarCount } from '@/store/progress';
 import { colors, radius, space } from '@/theme/tokens';
 import { CalcView } from './CalcView';
-import { ArtImage, Blocks, ChoiceChips, DataTable, DoneHeader, FeedbackPanel, fmt, Header, LessonFrame, Option, Split, Stats, UpNextCard, type OptionState } from './LessonUI';
+import { ArtImage, Blocks, ChoiceChips, DataTable, DoneHeader, FeedbackPanel, fmt, Header, LessonFrame, Option, OptionTile, Split, Stats, UpNextCard, type OptionState } from './LessonUI';
 
 type Next = (mistake?: boolean, pretestRight?: boolean) => void;
 type StepProps<S> = { step: S; total: number; done: number; onNext: Next; onClose: () => void };
@@ -102,7 +102,7 @@ function QuestionView({ step, total, done, onNext, onClose }: StepProps<Question
   const [attempt, setAttempt] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const right = picked === step.correct;
-  const retry = checked && !right && !!step.wrong && attempt === 0 && !revealed;
+  const retry = checked && !right && !step.explainWrong && !!step.wrong && attempt === 0 && !revealed;
   const mistake = !!step.graded && (attempt > 0 || (checked && !right));
 
   const state = (i: number): OptionState => {
@@ -118,6 +118,12 @@ function QuestionView({ step, total, done, onNext, onClose }: StepProps<Question
       feedback = (
         <FeedbackPanel tone="right" title={attempt > 0 ? 'Так, з другої\nспроби!' : step.right.title} text={step.right.text}>
           <Button label="Далі" onPress={() => onNext(mistake, step.pretest)} />
+        </FeedbackPanel>
+      );
+    } else if (step.explainWrong) {
+      feedback = (
+        <FeedbackPanel tone="wrong" title="Не зовсім" text={step.explainWrong}>
+          <Button label="Далі" onPress={() => onNext(mistake)} />
         </FeedbackPanel>
       );
     } else if (retry) {
@@ -154,11 +160,19 @@ function QuestionView({ step, total, done, onNext, onClose }: StepProps<Question
       <Header chips={step.chips} count={step.count} />
       {step.art ? <ArtImage art={step.art} /> : null}
       <Header title={step.q} sub={step.sub} />
-      <View style={{ gap: space.sm }} accessibilityRole="radiogroup">
-        {step.options.map((o, i) => (
-          <Option key={o} label={o} state={state(i)} disabled={checked} onPress={() => setPicked(i)} />
-        ))}
-      </View>
+      {step.icons ? (
+        <View style={styles.grid} accessibilityRole="radiogroup">
+          {step.options.map((o, i) => (
+            <OptionTile key={o} label={o} icon={step.icons![i]} state={state(i)} disabled={checked} onPress={() => setPicked(i)} />
+          ))}
+        </View>
+      ) : (
+        <View style={{ gap: space.sm }} accessibilityRole="radiogroup">
+          {step.options.map((o, i) => (
+            <Option key={o} label={o} state={state(i)} disabled={checked} onPress={() => setPicked(i)} />
+          ))}
+        </View>
+      )}
       {step.note ? (
         <Text variant="footnote" color={colors.textSecondary} style={{ paddingHorizontal: 4 }}>
           {step.note}
@@ -171,30 +185,13 @@ function QuestionView({ step, total, done, onNext, onClose }: StepProps<Question
 function SituationView({ step, total, done, onNext, onClose }: StepProps<SituationStep>) {
   const [picked, setPicked] = useState<number | null>(null);
   const option = picked === null ? null : step.options[picked];
-  let feedback = null;
-  if (option?.good) {
-    feedback = (
-      <FeedbackPanel tone="right" title={option.fb.title} text={option.fb.text}>
-        <Button label="Далі" onPress={() => onNext()} />
-      </FeedbackPanel>
-    );
-  } else if (option) {
-    feedback = (
-      <FeedbackPanel tone="risk" title={option.fb.title} text={option.fb.text}>
-        {step.row ? (
-          <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <Button label="Обрати інакше" onPress={() => setPicked(null)} style={{ flex: 1 }} />
-            <Button label="Далі" variant="outline" onPress={() => onNext()} style={{ flex: 1 }} />
-          </View>
-        ) : (
-          <>
-            <Button label="Обрати інакше" onPress={() => setPicked(null)} />
-            <Button label="Далі" variant="link" onPress={() => onNext()} />
-          </>
-        )}
-      </FeedbackPanel>
-    );
-  }
+  const feedback = option ? (
+    <FeedbackPanel tone={option.good ? 'right' : 'risk'} title={option.fb.title} text={option.fb.text}>
+      <Button label="Далі" onPress={() => onNext()} />
+    </FeedbackPanel>
+  ) : null;
+  // Figma 1.6: after a risky pick the chosen option turns red and the good one is shown in green.
+  const state = (i: number): OptionState => (picked === null ? 'idle' : step.options[i].good ? 'right' : i === picked ? 'wrong' : 'idle');
   return (
     <LessonFrame total={total} done={done} onClose={onClose} feedback={feedback}>
       <Header chips={step.chips} />
@@ -202,7 +199,7 @@ function SituationView({ step, total, done, onNext, onClose }: StepProps<Situati
       <Header title={step.q} />
       <View style={{ gap: space.sm }} accessibilityRole="radiogroup">
         {step.options.map((o, i) => (
-          <Option key={o.label} label={o.label} state={i === picked ? (o.good ? 'right' : 'wrong') : 'idle'} disabled={picked !== null} onPress={() => setPicked(i)} />
+          <Option key={o.label} label={o.label} state={state(i)} disabled={picked !== null} onPress={() => setPicked(i)} />
         ))}
       </View>
     </LessonFrame>
@@ -340,7 +337,7 @@ function DoneView({ lesson, module, content, result, short }: { lesson: Lesson; 
               chip={done.nextChip ?? (practice ? 'Практика' : 'Наступне заняття')}
               minutes={next.minutes}
               title={done.nextTitle ?? next.title}
-              cta={done.nextCta ?? (practice ? 'Розпочати практику' : 'Розпочати урок')}
+              cta={done.nextCta ?? (practice ? 'Розпочати практику' : 'Розпочати заняття')}
               onPress={() => after.open(next.id, result.first, short)}
             />
           ) : null}
@@ -350,7 +347,7 @@ function DoneView({ lesson, module, content, result, short }: { lesson: Lesson; 
         </>
       }
     >
-      <DoneHeader title={done.title ?? 'Заняття пройдено'} stars={result.stars} streak={result.streak} />
+      <DoneHeader title={done.title ?? 'Заняття пройдено'} stars={result.stars} />
       <Callout text={done.key} />
       {done.task ? <Callout text={done.task} tone="example" /> : null}
       {done.note ? (
@@ -364,6 +361,7 @@ function DoneView({ lesson, module, content, result, short }: { lesson: Lesson; 
 }
 
 const styles = StyleSheet.create({
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   basket: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: space.lg, paddingBottom: space.xs },
   basketRow: { flexDirection: 'row', alignItems: 'center', minHeight: 47, paddingVertical: space.md },
   divider: { borderBottomWidth: 1, borderBottomColor: 'rgba(11,16,13,0.1)' },

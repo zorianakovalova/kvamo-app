@@ -4,6 +4,8 @@ export type Feedback = { title: string; text: string };
 
 export type Block =
   | { t: 'text'; text: string }
+  /** Figma-exported visual (contract, receipt, chart) with its text as the accessibility label. */
+  | { t: 'art'; art: Art; alt: string }
   /** Heading placed between blocks (when cards come before the title). */
   | { t: 'title'; text: string }
   | { t: 'note'; text: string }
@@ -27,7 +29,11 @@ export type Block =
 /** Illustration key from assets/img/lesson. */
 export type Art =
   | 'story-m1'
+  | 'pretest-salary'
   | 'hero-payslip'
+  | 'v-contract'
+  | 'v-salary-split'
+  | 'v-esv-tag'
   | 'needs-wants'
   | 'cashback'
   | 'sit-m1-l1'
@@ -87,7 +93,11 @@ export type QuestionStep = Base & {
   correct: number;
   /** Shown under the options before the check. */
   note?: string;
+  /** Object pictures: options become a 2×2 tile grid (Figma 1.4). */
+  icons?: ('house' | 'travel-pass' | 'streaming' | 'pills')[];
   right: Feedback;
+  /** Module 1 (Figma «Перевір себе · помилка»): a wrong answer shows «Не зовсім» with this text and «Далі», no retry. */
+  explainWrong?: string;
   /** Wrong-answer feedback with "Спробувати ще раз / Показати відповідь". Without it a wrong answer just shows the explanation. */
   wrong?: Feedback;
   /** Mistakes lower the lesson stars. */
@@ -100,8 +110,6 @@ export type SituationStep = Base & {
   kind: 'situation';
   q: string;
   options: { label: string; good: boolean; fb: Feedback }[];
-  /** Risk feedback with two buttons in a row (Lesson 1), otherwise a link below. */
-  row?: boolean;
 };
 
 export type SortStep = Base & {
