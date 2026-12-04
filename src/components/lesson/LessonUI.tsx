@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from '@/lib/insets';
 import { Button } from '@/components/Button';
 import { GlassButton } from '@/components/GlassButton';
 import { Icon } from '@/components/Icon';
-import { BottomSheet, Callout } from '@/components/library/LibraryUI';
+import { BottomSheet, Callout, FilterChip } from '@/components/library/LibraryUI';
 import { Text } from '@/components/Text';
 import { ART, type Art, type Block, type Obj } from '@/data/lessons';
 import { colors, radius, shadow, space } from '@/theme/tokens';
@@ -163,6 +163,8 @@ function BlockView({ block: b }: { block: Block }) {
       return <Callout text={b.text} tone={b.tone} />;
     case 'message':
       return <Message text={b.text} />;
+    case 'presets':
+      return <Presets income={b.income} items={b.items} />;
     case 'card':
       return (
         <View style={styles.noteCard}>
@@ -343,6 +345,58 @@ export function Split({ items }: { items: { label: string; value: string; share:
           <Text variant="subheadlineStrong">{it.value}</Text>
         </View>
       ))}
+    </View>
+  );
+}
+
+const SHARE_COLORS = ['#c6eb7a', '#f3c9bd', '#a9c8f0'];
+const SHARE_LABELS = ['Потреби', 'Бажання', 'Заощадження'];
+
+/** Needs / wants / savings card: a bar of shares and the amounts (Figma 4.5 and 4.7 «Rule card»). */
+export function ShareCard({ shares, income, caption, heading }: { shares: number[]; income: number; caption?: string; heading?: string }) {
+  return (
+    <View style={[styles.card, { padding: space.lg, gap: space.lg }]}>
+      {caption ? <Text variant="text16Strong">{caption}</Text> : null}
+      <View style={{ flexDirection: 'row', gap: 4 }} accessible accessibilityLabel={shares.map((p, i) => `${SHARE_LABELS[i]} ${p}%`).join(', ')}>
+        {shares.map((p, i) => (
+          <View key={i} style={[styles.shareSeg, { flexGrow: p, backgroundColor: SHARE_COLORS[i], borderRadius: i === 0 ? radius.lg : radius.md }]}>
+            <Text variant="display16">{p}%</Text>
+          </View>
+        ))}
+      </View>
+      <View style={{ gap: space.sm, paddingHorizontal: heading ? 0 : 4 }}>
+        {heading ? <Text variant="display16">{heading}</Text> : null}
+        {shares.map((p, i) => (
+          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SHARE_COLORS[i] }} />
+            <Text variant="text16" style={{ flex: 1 }}>
+              {SHARE_LABELS[i]}
+            </Text>
+            <Text variant="text16Strong">{fmt((income * p) / 100)}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** Proportion chips; the chosen one fills the share card below. */
+export function ShareChips({ items, value, onChange }: { items: string[]; value: number; onChange: (i: number) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: space.sm }}>
+      {items.map((it, i) => (
+        <FilterChip key={it} label={it} selected={i === value} onPress={() => onChange(i)} />
+      ))}
+    </View>
+  );
+}
+
+function Presets({ income, items }: { income: number; items: { shares: [number, number, number]; caption: string }[] }) {
+  const [i, setI] = useState(0);
+  return (
+    <View style={{ gap: space.lg }}>
+      <ShareChips items={items.map((x) => x.shares.join('/'))} value={i} onChange={setI} />
+      <ShareCard shares={items[i].shares} income={income} caption={items[i].caption} heading={`Із ${fmt(income)}:`} />
     </View>
   );
 }
@@ -618,6 +672,7 @@ const styles = StyleSheet.create({
   listItem: { flexDirection: 'row', gap: space.md, paddingVertical: space.md },
   stepItem: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
   num: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  shareSeg: { flexBasis: 0, minWidth: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
   noteCard: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: space.lg, paddingVertical: space.md },
   message: { backgroundColor: LESSON.messageBg, borderWidth: 1, borderColor: LESSON.message, borderRadius: radius.lg, paddingHorizontal: space.md, paddingVertical: space.sm },
   option: {

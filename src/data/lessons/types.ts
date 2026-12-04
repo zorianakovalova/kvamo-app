@@ -19,6 +19,8 @@ export type Block =
   | { t: 'list'; items: [string, string][] }
   | { t: 'steps'; title?: string; items: [string, string][] }
   | { t: 'split'; items: { label: string; value: string; share: number }[] }
+  /** Proportion chips over a split card for one income (Figma 4.5). */
+  | { t: 'presets'; income: number; items: { shares: [number, number, number]; caption: string }[] }
   /** Check-marked list without numbers. */
   | { t: 'checks'; items: string[] }
   /** Selectable options with a second line (result of a practice). */
@@ -40,6 +42,10 @@ export type Art =
   | 'v-receipt-needs'
   | 'v-receipt-wants'
   | 'v-two-levels'
+  | 'v-salary-arrived'
+  | 'v-rule-503020'
+  | 'v-pay-day'
+  | 'v-cake-split'
   | 'cashback'
   | 'sit-m1-l1'
   | 'sit-m1-l2'
@@ -130,7 +136,7 @@ export type SortStep = Base & {
   wrong: Feedback;
 };
 
-export type PlanStep = Base & { kind: 'plan'; title: string; income: number; presets: [number, number, number][]; note: string; cta: string };
+export type PlanStep = Base & { kind: 'plan'; title: string; income: number; presets: [number, number, number][]; note?: string; cta: string };
 
 export type RecordStep = Base & {
   kind: 'record';

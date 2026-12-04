@@ -12,7 +12,7 @@ import { dayKey, useProgress, type Stars as StarCount } from '@/store/progress';
 import { colors, space } from '@/theme/tokens';
 import { CalcView } from './CalcView';
 import { SortView } from './SortView';
-import { ArtImage, Blocks, ChoiceChips, DataTable, DoneHeader, FeedbackPanel, fmt, Header, LessonFrame, Option, OptionTile, Split, Stats, UpNextCard, type OptionState } from './LessonUI';
+import { ArtImage, Blocks, ChoiceChips, DataTable, DoneHeader, FeedbackPanel, fmt, Header, LessonFrame, Option, OptionTile, ShareCard, ShareChips, Stats, UpNextCard, type OptionState } from './LessonUI';
 
 type Next = (mistake?: boolean, pretestRight?: boolean) => void;
 type StepProps<S> = { step: S; total: number; done: number; onNext: Next; onClose: () => void };
@@ -209,17 +209,17 @@ function SituationView({ step, total, done, onNext, onClose }: StepProps<Situati
 
 function PlanView({ step, total, done, onNext, onClose }: StepProps<PlanStep>) {
   const [preset, setPreset] = useState(0);
-  const p = step.presets[preset];
-  const labels = ['Потреби', 'Бажання', 'Заощадження'];
   return (
     <LessonFrame total={total} done={done} onClose={onClose} footer={<Button label={step.cta} onPress={() => onNext()} />}>
       <Header chips={step.chips} />
       <Header title={step.title} />
-      <ChoiceChips label="Пропорції" items={step.presets.map((x) => x.join('/'))} value={preset} onChange={setPreset} />
-      <Split items={p.map((share, i) => ({ label: `${labels[i]} · ${share}%`, value: fmt((step.income * share) / 100), share }))} />
-      <Text variant="footnote" color={colors.textSecondary} style={{ paddingHorizontal: 4 }}>
-        {step.note}
-      </Text>
+      <ShareChips items={step.presets.map((x) => x.join('/'))} value={preset} onChange={setPreset} />
+      <ShareCard shares={step.presets[preset]} income={step.income} />
+      {step.note ? (
+        <Text variant="footnote" color={colors.textSecondary} style={{ paddingHorizontal: 4 }}>
+          {step.note}
+        </Text>
+      ) : null}
     </LessonFrame>
   );
 }
