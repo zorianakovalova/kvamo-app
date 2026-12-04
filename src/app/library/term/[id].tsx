@@ -57,6 +57,7 @@ export default function TermScreen() {
             <View style={[styles.pad, { gap: space.sm }]}>
               {term.where ? (
                 <MaterialRow
+                  tile={require('../../../../assets/img/obj/question-card.png')}
                   title={term.where.lesson}
                   subtitle={term.where.module}
                   onPress={() => {

@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
@@ -5,7 +6,7 @@ import { useSafeAreaInsets } from '@/lib/insets';
 
 import { Icon } from '@/components/Icon';
 import { FolderIcon } from '@/components/library/Folders';
-import { SearchField, TermRow, openTerm } from '@/components/library/LibraryUI';
+import { FilterChip, SearchField, TermRow, openTerm } from '@/components/library/LibraryUI';
 import { Text } from '@/components/Text';
 import { FOLDERS, TERMS, searchTerms, termsLabel, type Term } from '@/data/library';
 import { colors, radius, space } from '@/theme/tokens';
@@ -25,6 +26,8 @@ function groupByLetter(list: Term[]) {
 
 const LETTERS = groupByLetter(TERMS).map((g) => g.letter);
 const FOLDER = FOLDERS.find((f) => f.id === 'terms')!;
+/** Figma 41.6 «Часто шукають» chips. */
+const POPULAR_TERMS = ['депозит', 'ОВДП', 'ПДФО', 'дивіденди', 'ЄСВ'];
 
 export default function GlossaryScreen() {
   const insets = useSafeAreaInsets();
@@ -94,9 +97,29 @@ export default function GlossaryScreen() {
               </View>
             ))
           ) : (
-            <Text variant="text14" color={colors.textSecondary} style={{ paddingHorizontal: space.xl }}>
-              Такого терміна поки немає. Спробуй інше слово.
-            </Text>
+            <View style={{ gap: space.lg }}>
+              <View style={styles.empty}>
+                <Image source={require('../../../assets/img/lib/empty-search-clear.png')} style={{ width: 150, height: 150 }} contentFit="cover" />
+                <View style={{ gap: 4 }}>
+                  <Text variant="title1" accessibilityRole="header" accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
+                    Такого терміна поки немає
+                  </Text>
+                  <Text variant="text16" color={colors.textSecondary} style={{ textAlign: 'center' }}>
+                    Перевір, чи правильно написано слово, або подивись терміни, які шукають найчастіше.
+                  </Text>
+                </View>
+              </View>
+              <View style={{ gap: space.md, paddingHorizontal: space.lg + 4 }}>
+                <Text variant="text16Strong" accessibilityRole="header" style={{ paddingHorizontal: 4 }}>
+                  Часто шукають
+                </Text>
+                <View style={styles.wrap}>
+                  {POPULAR_TERMS.map((p) => (
+                    <FilterChip key={p} label={p} onPress={() => setQuery(p)} />
+                  ))}
+                </View>
+              </View>
+            </View>
           )}
         </View>
       </ScrollView>
@@ -113,4 +136,6 @@ const styles = StyleSheet.create({
   letters: { gap: 4, paddingHorizontal: space.lg },
   letter: { width: 28, height: 32, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   letterOn: { backgroundColor: colors.ink },
+  empty: { minHeight: 391, alignItems: 'center', justifyContent: 'center', gap: space.md, paddingHorizontal: space.lg + 12 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
 });

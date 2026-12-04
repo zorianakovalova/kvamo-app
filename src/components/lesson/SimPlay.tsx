@@ -13,13 +13,22 @@ import { FeedbackPanel, LessonFrame, Option } from './LessonUI';
 
 const HERO = require('../../../assets/img/sim/hero.png');
 const STARS = require('../../../assets/img/sim/stars.png');
+/** Figma «Список покупок · N з 5»: the shopping list fills in as products land in the basket. */
+const LIST_STATES = [
+  require('../../../assets/img/sim/i-list.png'),
+  require('../../../assets/img/sim/i-list-1.png'),
+  require('../../../assets/img/sim/i-list-2.png'),
+  require('../../../assets/img/sim/i-list-3.png'),
+  require('../../../assets/img/sim/i-list-4.png'),
+  require('../../../assets/img/sim/i-list-5.png'),
+];
 const STAT = [require('../../../assets/img/sim/st-ok.png'), require('../../../assets/img/sim/st-pay.png')];
 
 /** Tile with an icon, a big value and a caption (Figma "Плитка"). */
 function Tile({ icon, value, sub, small }: { icon: keyof typeof SIM_ICONS; value: string; sub: string; small?: boolean }) {
   return (
     <View style={styles.tile} accessible accessibilityLabel={`${value}, ${sub}`}>
-      <Image source={SIM_ICONS[icon]} style={small ? styles.iconSmall : styles.icon} contentFit="contain" />
+      <Image source={icon === 'list' ? (LIST_STATES[parseInt(value, 10)] ?? SIM_ICONS.list) : SIM_ICONS[icon]} style={small ? styles.iconSmall : styles.icon} contentFit="contain" />
       <Text variant="number24" numberOfLines={1} style={{ textAlign: 'center', ...(value.length >= 10 ? { fontSize: 20, lineHeight: 26 } : null) }}>
         {value}
       </Text>
@@ -67,6 +76,7 @@ function ResultView({ result, onAgain }: { result: SimResult; onAgain: () => voi
   const toLibrary = () => (router.canGoBack() ? router.back() : router.replace('/library'));
   return (
     <LessonFrame
+      closeRight
       onClose={toLibrary}
       footer={
         <>
@@ -177,11 +187,12 @@ export function SimPlay({ def, show }: { def: SimDef; show?: SimResult }) {
     <LessonFrame
       total={total}
       done={Math.min(shown, total)}
+      closeRight
       onClose={close}
       footer={<Button label="Обрати" disabled={picked === null} onPress={choose} />}
       feedback={
         risk ? (
-          <FeedbackPanel tone="risk" title={risk.title} text={risk.text}>
+          <FeedbackPanel tone="risk" strongText title={risk.title} text={risk.text}>
             <Button
               label="Далі"
               onPress={() => {

@@ -214,7 +214,14 @@ export type Article = {
   heroLast?: boolean;
   intro: string;
   heading: string;
-  visuals: { inset?: number; src: ImageSourcePropType; ratio: number; alt: string }[];
+  visuals: {
+    inset?: number;
+    src: ImageSourcePropType;
+    ratio: number;
+    alt: string;
+    /** Tappable term rows inside the picture (fractions of its height), opening the term sheet (Figma 11). */
+    terms?: { title: string; text: string; top: number; height: number }[];
+  }[];
   /** Paragraphs separated by a blank line. A line break inside one makes its first line a bold lead-in. */
   text: string;
 };
@@ -279,7 +286,13 @@ export const ARTICLES: Record<string, Article> = {
     hero: require('../../assets/img/art/hero6.png'),
     intro: 'Акції купили дешевше, а продали дорожче. Різниця між цими сумами – це прибуток. З нього треба заплатити податки.',
     heading: 'Скільки податків з прибутку',
-    visuals: [{ src: require('../../assets/img/art/vis6.png'), ratio: 1179 / 552, alt: 'З 10 000 грн прибутку: ПДФО 18% це 1 800 грн, військовий збір 5% це 500 грн, лишається 7 700 грн.' }],
+    visuals: [
+      {
+        src: require('../../assets/img/art/vis6.png'),
+        ratio: 1179 / 552, alt: 'З 10 000 грн прибутку: ПДФО 18% це 1 800 грн, військовий збір 5% це 500 грн, лишається 7 700 грн.',
+        terms: [{ title: 'ПДФО', top: 0.64, height: 0.15, text: 'Податок на доходи фізичних осіб.\nІз прибутку від інвестицій це 18%. Зазвичай його утримує брокер, інакше ти сплачуєш сам через декларацію.' }],
+      },
+    ],
     text: 'Як рахуємо:\n18% від 10 000 грн – це 1 800 грн\n5% – це 500 грн.\nРазом 2 300 грн податків.\n\nКоли податку немає: прибуток від ОВДП не оподатковується.\n\nХто платить: часто брокер сам забирає податок. Якщо ні – до 1 травня наступного року треба подати декларацію й сплатити податок.',
   },
 };

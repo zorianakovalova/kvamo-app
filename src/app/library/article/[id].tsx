@@ -1,12 +1,14 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from '@/lib/insets';
 
-import { NavPill } from '@/components/library/LibraryUI';
+import { Button } from '@/components/Button';
+import { BottomSheet, NavPill, openTerm } from '@/components/library/LibraryUI';
 import { Text } from '@/components/Text';
-import { ARTICLES, KIND_LABEL, findMaterial } from '@/data/library';
-import { colors, radius, space } from '@/theme/tokens';
+import { ARTICLES, KIND_LABEL, TERMS, findMaterial } from '@/data/library';
+import { colors, palette, radius, space } from '@/theme/tokens';
 
 /** Library article, from the Figma "Стаття" screens. */
 export default function ArticleScreen() {
@@ -15,6 +17,7 @@ export default function ArticleScreen() {
   const article = ARTICLES[id];
   const material = findMaterial(id);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/library'));
+  const [term, setTerm] = useState<{ title: string; text: string } | null>(null);
 
   if (!article || !material) {
     return (
@@ -52,7 +55,18 @@ export default function ArticleScreen() {
           {article.heading}
         </Text>
         {article.visuals.map((v, i) => (
-          <Image key={i} source={v.src} style={[styles.visual, { aspectRatio: v.ratio, marginHorizontal: v.inset ?? 0 }]} contentFit="contain" accessibilityLabel={v.alt} />
+          <View key={i} style={[styles.visual, { aspectRatio: v.ratio, marginHorizontal: v.inset ?? 0 }]}>
+            <Image source={v.src} style={StyleSheet.absoluteFill} contentFit="contain" accessibilityLabel={v.alt} />
+            {v.terms?.map((t) => (
+              <Pressable
+                key={t.title}
+                onPress={() => setTerm(t)}
+                accessibilityRole="button"
+                accessibilityLabel={`${t.title}: що це`}
+                style={{ position: 'absolute', left: '6%', right: '6%', top: `${t.top * 100}%`, height: `${t.height * 100}%` }}
+              />
+            ))}
+          </View>
         ))}
         <Text variant="text16" style={styles.padText}>
           {article.text.split('\n\n').map((para, k, all) => {
@@ -72,6 +86,30 @@ export default function ArticleScreen() {
         </Text>
         {article.heroLast ? <Image source={article.hero} style={styles.hero} contentFit="cover" accessibilityIgnoresInvertColors /> : null}
       </ScrollView>
+      <BottomSheet visible={!!term} onClose={() => setTerm(null)} background={palette.gray[100]}>
+        {term ? (
+          <>
+            <View style={{ gap: space.md, paddingHorizontal: 4, marginTop: space.lg }}>
+              <Text variant="title1" accessibilityRole="header">
+                {term.title}
+              </Text>
+              <Text variant="body">{term.text}</Text>
+            </View>
+            <View style={{ marginTop: space.xxl, gap: space.sm }}>
+              <Button
+                label="Відкрити у Словнику"
+                variant="secondary"
+                onPress={() => {
+                  const id = TERMS.find((x) => x.title === term.title)?.id;
+                  setTerm(null);
+                  if (id) openTerm(id);
+                }}
+              />
+              <Button label="Закрити" variant="link" onPress={() => setTerm(null)} />
+            </View>
+          </>
+        ) : null}
+      </BottomSheet>
     </View>
   );
 }

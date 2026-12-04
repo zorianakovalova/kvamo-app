@@ -33,7 +33,7 @@ export function LessonFrame({
   children,
   closeRight,
 }: {
-  /** Simulation intro (Figma «Інтро»): the close button sits on the right. */
+  /** Simulations (Figma «Інтро», steps, result): the close button sits on the right. */
   closeRight?: boolean;
   total?: number;
   done?: number;
@@ -46,7 +46,7 @@ export function LessonFrame({
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={[styles.nav, closeRight && { justifyContent: 'flex-end' }]}>
-        <GlassButton icon="close" label="Закрити" onPress={onClose} />
+        {closeRight ? null : <GlassButton icon="close" label="Закрити" onPress={onClose} />}
         {total ? (
           <View style={styles.progressPill} accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: total, now: done ?? 0 }}>
             {Array.from({ length: total }, (_, i) => (
@@ -54,6 +54,7 @@ export function LessonFrame({
             ))}
           </View>
         ) : null}
+        {closeRight ? <GlassButton icon="close" label="Закрити" onPress={onClose} /> : null}
       </View>
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         {children}
@@ -61,7 +62,8 @@ export function LessonFrame({
       {footer ? <View style={[styles.footer, { paddingBottom: insets.bottom + space.sm }]}>{footer}</View> : null}
       {feedback ? (
         <View style={StyleSheet.absoluteFill}>
-          <View style={styles.scrim} />
+          {/* Library simulations (Figma 29–34) show the risk sheet without dimming the screen. */}
+          <View style={[styles.scrim, closeRight && { backgroundColor: 'transparent' }]} />
           <View style={{ flex: 1 }} />
           {feedback}
         </View>
@@ -397,7 +399,7 @@ const AVATAR = {
 };
 
 /** Answer feedback panel: Unbounded title in the tone colour, mascot on the top right, actions below. */
-export function FeedbackPanel({ tone, title, text, children }: { tone: Tone; title: string; text: string; children: ReactNode }) {
+export function FeedbackPanel({ tone, title, text, children, strongText }: { tone: Tone; title: string; text: string; children: ReactNode; /** Library simulations: 16 px ink explanation. */ strongText?: boolean }) {
   const insets = useSafeAreaInsets();
   const color = tone === 'right' ? colors.brand : tone === 'wrong' ? colors.error : LESSON.risk;
   return (
@@ -409,7 +411,7 @@ export function FeedbackPanel({ tone, title, text, children }: { tone: Tone; tit
           </Text>
           <Image source={AVATAR[tone]} style={styles.avatar} contentFit="cover" />
         </View>
-        <Text variant="subheadline" color={colors.textSecondary}>
+        <Text variant={strongText ? 'text16' : 'subheadline'} color={strongText ? colors.textPrimary : colors.textSecondary}>
           {text}
         </Text>
       </View>

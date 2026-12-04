@@ -126,6 +126,8 @@ type RowProps = {
   title: string;
   subtitle?: string;
   material?: Material;
+  /** Tile image when the row is not a library material (e.g. a lesson on a term page). */
+  tile?: number;
   trailing?: 'chevron' | 'external' | 'bookmark';
   onPress?: () => void;
   onTrailingPress?: () => void;
@@ -133,10 +135,10 @@ type RowProps = {
 };
 
 /** White list row: 48 px tile, title, caption, trailing icon. */
-export function MaterialRow({ title, subtitle, material, trailing = 'chevron', onPress, onTrailingPress, subtitleLines = 2 }: RowProps) {
+export function MaterialRow({ title, subtitle, material, tile, trailing = 'chevron', onPress, onTrailingPress, subtitleLines = 2 }: RowProps) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}>
-      {material ? <Image source={material.tile} style={styles.tile} contentFit="cover" /> : <TermTile />}
+      {material || tile ? <Image source={material?.tile ?? tile} style={styles.tile} contentFit="cover" /> : <TermTile />}
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <Text variant="text16Strong">{title}</Text>
         {subtitle ? (
@@ -247,14 +249,14 @@ function SimRerunSheet({ id, onClose }: { id: string | null; onClose: () => void
     <BottomSheet visible={!!def && !!result} onClose={onClose}>
       {def && result ? (
         <>
-          <View style={{ alignItems: 'center', gap: space.md, marginTop: space.lg, paddingHorizontal: 4 }}>
-            <Image source={require('../../../assets/img/sim/hero.png')} style={{ width: 220, aspectRatio: 1064 / 396 }} contentFit="contain" />
-            <Text variant="title1" accessibilityRole="header" style={{ textAlign: 'center' }}>
-              {def.title}
-            </Text>
-            <Text variant="body" style={{ textAlign: 'center' }}>
-              {result.replay}
-            </Text>
+          <View style={{ alignItems: 'center', gap: space.lg, marginTop: space.lg, paddingHorizontal: 4 }}>
+            <Image source={require('../../../assets/img/lib/replay-sim-week.png')} style={{ width: 160, height: 106 }} contentFit="contain" />
+            <View style={{ alignSelf: 'stretch', gap: space.md }}>
+              <Text variant="title1" accessibilityRole="header" style={{ textAlign: 'center' }}>
+                {def.title}
+              </Text>
+              <Text variant="body">{result.replay}</Text>
+            </View>
           </View>
           <View style={{ marginTop: space.lg, gap: space.sm }}>
             <Button label="Пройти ще раз" onPress={() => go()} />
