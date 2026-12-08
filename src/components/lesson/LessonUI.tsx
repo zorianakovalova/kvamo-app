@@ -11,6 +11,8 @@ import { Text } from '@/components/Text';
 import { ART, type Art, type Block, type Obj } from '@/data/lessons';
 import { colors, radius, shadow, space } from '@/theme/tokens';
 
+const FLAG = require('../../../assets/img/lesson/v-m3-flag.png');
+
 export const LESSON = {
   rightBg: '#e4f6ec',
   wrongBg: '#fcebe6',
@@ -253,6 +255,19 @@ function BlockView({ block: b }: { block: Block }) {
       return <Choose items={b.items} />;
     case 'chips':
       return <ChoiceChips items={b.items} value={b.value} onChange={() => {}} />;
+    case 'flags':
+      return (
+        <View style={styles.flagsCard} accessible accessibilityLabel={`${b.label}: ${b.values.filter(Boolean).length} з ${b.values.length} червоних прапорців`}>
+          <Text variant="text14" color={colors.textSecondary}>
+            {b.label}
+          </Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            {b.values.map((on, i) => (
+              <Image key={i} source={FLAG} style={{ width: 56, height: 56, opacity: on ? 1 : 0.25 }} />
+            ))}
+          </View>
+        </View>
+      );
     case 'compare':
       return (
         <View style={[styles.card, { paddingVertical: space.sm }]}>
@@ -741,6 +756,7 @@ const styles = StyleSheet.create({
   tile: { width: '48%', flexGrow: 1, minHeight: 147, justifyContent: 'center', gap: space.sm, padding: 12, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: 'rgba(20,35,26,0.06)' },
   tileControl: { position: 'absolute', top: 12, right: 12, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   upNext: { borderRadius: radius.lg, padding: space.lg, gap: space.sm, backgroundColor: colors.surface },
+  flagsCard: { backgroundColor: colors.surface, borderRadius: 16, padding: 16, gap: 12 },
   choiceSmall: { height: 28, paddingHorizontal: space.md },
   compareRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, paddingVertical: space.sm },
   choice: { height: 36, paddingHorizontal: space.lg, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.surface, justifyContent: 'center' },

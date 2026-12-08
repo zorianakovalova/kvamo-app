@@ -28,7 +28,9 @@ export type Block =
   /** Two-column comparison: column titles, then rows of label and two values. */
   | { t: 'compare'; cols: [string, string]; rows: [string, string, string][] }
   /** Read-only chip row with one chip highlighted. */
-  | { t: 'chips'; items: string[]; value: number };
+  | { t: 'chips'; items: string[]; value: number }
+  /** «Твої відповіді»: a red flag per «Так», a faded one per «Ні» (Figma 3 · 6.8). */
+  | { t: 'flags'; label: string; values: boolean[] };
 
 /** Illustration key from assets/img/lesson. */
 export type Art =
@@ -157,6 +159,15 @@ export type Art =
   | 'v-m3-stock-fund'
   | 'v-m3-jumps'
   | 'v-m3-marta-fund'
+  | 'v-m3-todo'
+  | 'v-m3-tg'
+  | 'v-m3-notifs'
+  | 'v-m3-check'
+  | 'v-m3-olya'
+  | 'v-m3-club'
+  | 'v-m3-rates'
+  | 'v-m3-flag1'
+  | 'v-m3-flag2'
   | 'skill-m3-1'
   | 'skill-m3-2'
   | 'skill-m3-3'
@@ -309,6 +320,8 @@ export type CalcStep = Base & {
   /** Several chip questions; `inline` puts each as a row with small chips inside one card. */
   choices?: { label: string; items: string[]; value: number; hint?: string }[];
   inline?: boolean;
+  /** Inline rows with SF 16 labels and full-size chips (Figma 3 · 6.7). */
+  big?: boolean;
   /** Choices as a list of questions with dividers (Figma 3 · 2.7). */
   questions?: boolean;
   flag?: { label: string; value: boolean };
