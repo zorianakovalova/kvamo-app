@@ -81,6 +81,11 @@ export type Art =
   | 'v-m2-howmuch'
   | 'v-m2-where'
   | 'v-m2-howfast'
+  | 'v-m2-bags'
+  | 'v-m2-basket'
+  | 'v-m2-shrink'
+  | 'v-m2-beat'
+  | 'v-m2-nextyear'
   | 'v-m2-recall'
   | 'v-m2-was'
   | 'v-m2-try'
@@ -221,6 +226,15 @@ export type HabitsStep = Base & { kind: 'habits'; title: string; items: Habit[];
 export type ReduceStep = Base & { kind: 'reduce'; title: string; text: string; items: Habit[] };
 
 /** «Твоя подушка» (Figma 2 · 3.7, 3.8): income, a receipt of must-have costs, stable or not; then the cushion result. */
+/** Personal inflation practice (Figma 2 · 4.7–4.8): prices a year ago and now, then what that does to the cushion. */
+export type PricesStep = Base & {
+  kind: 'prices';
+  title: string;
+  text: string;
+  items: { label: string; pic: 'coffee' | 'groceries' | 'phone' | 'bag' | 'streaming'; from: number; to: number }[];
+  resultTitle: string;
+};
+
 export type CushionStep = Base & { kind: 'cushion'; title: string; text: string; fields: { label: string; value: number }[]; resultTitle: string };
 
 /** Values the learner entered in a calculator practice. */
@@ -251,7 +265,7 @@ export type CalcStep = Base & {
   result: (s: CalcState) => { title?: string; text?: string; blocks: Block[]; cta?: string; save?: { label: string; id: string } };
 };
 
-export type Step = ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep | HabitsStep | ReduceStep | CushionStep;
+export type Step = ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep | HabitsStep | ReduceStep | CushionStep | PricesStep;
 
 export type Done = {
   title?: string;

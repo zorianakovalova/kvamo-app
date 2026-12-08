@@ -8,9 +8,9 @@ export const memo = {
   /** Habits picked in «Що з цього ти купуєш щомісяця?» (indexes). */
   habits: [0, 1, 4],
   /** Mandatory monthly spending from "Твоя подушка". */
-  monthly: 8200,
+  monthly: 12200,
   /** Cushion size from "Твоя подушка". */
-  cushion: 24600,
+  cushion: 36600,
   /** Risk profile from "Який ризик підходить тобі?": 0 cautious, 1 moderate, 2 bold. */
   profile: 0,
   /** Basket from "Розподіли 10 000 грн": deposit, OVDP, stock fund, one company. */
