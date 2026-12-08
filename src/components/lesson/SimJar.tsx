@@ -37,20 +37,27 @@ export function JarIntro({ saving, months }: { saving: number; months: number })
         <IntroTile pic={PAYSLIP} label="Відкладає щомісяця" value={fmt(saving)} />
         <IntroTile pic={JAR_OBJ} label="Подушка зараз" value={fmt(0)} />
       </View>
-      <View style={[styles.white, { paddingTop: 14, paddingBottom: 14, gap: 10 }]}>
-        <Text variant="text14Medium">
-          {months} місяців – {months} несподіванок
-        </Text>
-        <View style={styles.days} accessible accessibilityLabel={`${months} місяців до фінішу`}>
-          {Array.from({ length: months }, (_, i) => (
-            <View key={i} style={styles.dot}>
-              <Text variant="text14">{i + 1}</Text>
-            </View>
-          ))}
-          <Text variant="text16">→</Text>
-          <View style={[styles.dot, { backgroundColor: '#c6eb7a' }]}>
-            <Icon name="flag" size={18} color={colors.ink} />
+      <DaysRow title={`${months} місяців – ${months} несподіванок`} labels={Array.from({ length: months }, (_, i) => String(i + 1))} a11y={`${months} місяців до фінішу`} />
+    </View>
+  );
+}
+
+/** White card: a caption, then numbered dots → the lime finish flag. */
+export function DaysRow({ title, labels, a11y, strong }: { title: string; labels: string[]; a11y: string; strong?: boolean }) {
+  return (
+    <View style={[styles.white, { paddingTop: 14, paddingBottom: 14, gap: 10 }]}>
+      <Text variant="text14Medium">{title}</Text>
+      <View style={styles.days} accessible accessibilityLabel={a11y}>
+        {labels.map((l) => (
+          <View key={l} style={styles.dot}>
+            <Text variant="text14" style={strong ? { fontWeight: '600' } : undefined}>
+              {l}
+            </Text>
           </View>
+        ))}
+        <Text variant="text16">→</Text>
+        <View style={[styles.dot, { backgroundColor: '#c6eb7a' }]}>
+          <Icon name="flag" size={18} color={colors.ink} />
         </View>
       </View>
     </View>

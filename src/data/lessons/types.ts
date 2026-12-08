@@ -179,6 +179,7 @@ export type Art =
   | 'sit-m3-l5'
   | 'sit-m3-l6'
   | 'sim3-intro'
+  | 'sim3-tg'
   | 'test3-intro'
   | 'stocks';
 
@@ -425,6 +426,10 @@ export type MonthOption = {
   fbText?: (after: SimState) => string;
   /** Risky option that has to be changed: no "Залишити так". */
   retry?: boolean;
+  /** Mascot of this answer's feedback (Figma 3 · S.2–S.7), instead of the tone's default. */
+  avatar?: number;
+  /** Show the portfolio card as it will be after this risky choice (Figma 3 · S.4). */
+  preview?: boolean;
 };
 
 /** Month-by-month practice (Module 2 "Непередбачені витрати", Module 3 "Перші 1 000 грн"). */
@@ -432,6 +437,8 @@ export type MonthSim = {
   title: string;
   /** Figma 2 · S: jar card with a debts tile, month chips and tile summary instead of tables. */
   jar?: { goal: number; step: number; saving: number };
+  /** Figma 3 · S: portfolio card with a briefcase, intro tiles and a decisions row instead of tables. */
+  portfolio?: { tiles: { pic: number; value: string; label: string }[]; decisions: string };
   /** Chips above the intro title. */
   chips?: string[];
   text: string;
@@ -444,7 +451,8 @@ export type MonthSim = {
   next: string;
   resultCta: string;
   init: SimState;
-  steps: { label: string; text: SimText; options: MonthOption[] }[];
+  /** `art` replaces the summary card on that month (Figma 3 · S.5: the Telegram message). */
+  steps: { label: string; text: SimText; options: MonthOption[]; art?: Art }[];
   /** New state after a decision on step `i`. */
   apply: (s: SimState, o: MonthOption, i: number) => SimState;
   /** Summary card above the question. */

@@ -164,7 +164,8 @@ export const ART: Record<Art, { src: number; ratio: number }> = {
   'sit-m3-l5': { src: require('../../../assets/img/lesson/sit-m3-l5.png'), ratio: 361 / 96 },
   'sit-m3-l6': { src: require('../../../assets/img/lesson/sit-m3-l6.png'), ratio: 1083 / 390 },
   'ovdp-simple': { src: require('../../../assets/img/lesson/ovdp-simple.png'), ratio: 361 / 180 },
-  'sim3-intro': { src: require('../../../assets/img/lesson/sim3-intro.png'), ratio: 361 / 180 },
+  'sim3-intro': { src: require('../../../assets/img/lesson/sim3-intro.png'), ratio: 361 / 140 },
+  'sim3-tg': { src: require('../../../assets/img/sim/s3-tg.png'), ratio: 361 / 110 },
   'test3-intro': { src: require('../../../assets/img/lesson/test3-intro.png'), ratio: 361 / 140 },
   'stocks': { src: require('../../../assets/img/lesson/stocks.png'), ratio: 361 / 180 },
 };

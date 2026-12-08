@@ -10,6 +10,7 @@ import type { Lesson, Module } from '@/data/modules';
 import { dayKey, useProgress, type Stars } from '@/store/progress';
 import { colors, radius, space } from '@/theme/tokens';
 import { useAfterLesson } from './LessonFlow';
+import { PortfolioCard, PortfolioIntro, PortfolioResult } from './SimPortfolio';
 import { JarCard, JarIntro, JarResult, JarTitle, MonthChips } from './SimJar';
 import { ArtImage, DataTable, DoneHeader, FeedbackPanel, Header, LessonChip, LessonFrame, Message, Option, Stats } from './LessonUI';
 
@@ -44,6 +45,11 @@ export function MonthSimFlow({ lesson, module, sim, art }: { lesson: Lesson; mod
             <JarTitle title={sim.title} text={sim.text} />
             <JarIntro saving={sim.jar.saving} months={sim.steps.length} />
           </>
+        ) : sim.portfolio ? (
+          <>
+            <JarTitle title={sim.title} text={sim.text} />
+            <PortfolioIntro tiles={sim.portfolio.tiles} decisions={sim.portfolio.decisions} months={sim.steps.map((m) => m.label.replace(' міс', ''))} />
+          </>
         ) : (
           <Header chips={sim.chips} title={sim.title} display sub={sim.text} />
         )}
@@ -52,8 +58,8 @@ export function MonthSimFlow({ lesson, module, sim, art }: { lesson: Lesson; mod
             {sim.sub}
           </Text>
         ) : null}
-        {sim.jar ? null : <DataTable rows={sim.intro} />}
-        {sim.jar ? null : sim.noteStyle === 'note' ? (
+        {sim.jar || sim.portfolio ? null : <DataTable rows={sim.intro} />}
+        {sim.jar || sim.portfolio ? null : sim.noteStyle === 'note' ? (
           <Text variant="footnote" color={colors.textSecondary} style={{ paddingHorizontal: 4 }}>
             {sim.note}
           </Text>
@@ -82,6 +88,12 @@ export function MonthSimFlow({ lesson, module, sim, art }: { lesson: Lesson; mod
           <>
             <DoneHeader stars={Math.max(1, 3 - risky)} streak={meta.streak} />
             <JarResult cushion={st.cushion} debt={st.debt} goal={sim.jar.goal} />
+          </>
+        ) : sim.portfolio ? (
+          <>
+            <DoneHeader title={r.title} stars={Math.max(1, 3 - risky)} streak={meta.streak} />
+            <PortfolioResult s={st} />
+            <Callout text={r.callout} tone="example" />
           </>
         ) : (
           <>
@@ -121,7 +133,7 @@ export function MonthSimFlow({ lesson, module, sim, art }: { lesson: Lesson; mod
       onClose={close}
       feedback={
         o ? (
-          <FeedbackPanel tone={o.good ? 'right' : 'risk'} title={o.fb.title} text={o.fbText ? o.fbText(sim.apply(st, o, index)) : o.fb.text}>
+          <FeedbackPanel tone={o.good ? 'right' : 'risk'} avatar={o.avatar} title={o.fb.title} text={o.fbText ? o.fbText(sim.apply(st, o, index)) : o.fb.text}>
             {o.good ? (
               <Button label={last ? 'До результату' : sim.next} onPress={apply} />
             ) : (
@@ -138,6 +150,11 @@ export function MonthSimFlow({ lesson, module, sim, art }: { lesson: Lesson; mod
         <>
           <MonthChips labels={sim.steps.map((m) => m.label)} index={index} />
           <JarCard cushion={st.cushion} debt={o && !o.good ? sim.apply(st, o, index).debt : st.debt} goal={sim.jar.goal} step={sim.jar.step} />
+        </>
+      ) : sim.portfolio ? (
+        <>
+          <MonthChips labels={sim.steps.map((m) => m.label)} index={index} />
+          {step.art ? null : <PortfolioCard s={o?.preview ? sim.apply(st, o, index) : st} />}
         </>
       ) : (
         <>
@@ -187,6 +204,7 @@ export function MonthSimFlow({ lesson, module, sim, art }: { lesson: Lesson; mod
         </>
       )}
       <Header title={txt(step.text, st)} />
+      {step.art ? <ArtImage art={step.art} /> : null}
       <View style={{ gap: space.sm }} accessibilityRole="radiogroup">
         {step.options.map((opt, i) => (
           <Option key={i} label={txt(opt.label, st)} value={txt(opt.amount, st)} state={i === picked ? (opt.good ? 'right' : 'wrong') : 'idle'} disabled={picked !== null} onPress={() => setPicked(i)} />

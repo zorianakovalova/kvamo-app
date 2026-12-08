@@ -1,6 +1,6 @@
 import { plural } from '../modules';
 import { memo, PROFILES } from './memo';
-import type { LessonContent, MonthSim, SimState, Test } from './types';
+import type { LessonContent, MonthSim, Test } from './types';
 
 /** Module 3 "Основи інвестування": texts from the Figma page "Модуль 3 · Заняття". */
 
@@ -10,6 +10,8 @@ const RECALL = 'Пригадаймо';
 const NEXT = 'Наступний урок';
 const VIRTUAL = 'Віртуально';
 const g = (n: number) => `${Math.round(n).toLocaleString('uk-UA').replace(/\s/g, ' ')} грн`;
+/** Money that never breaks across lines. */
+const nb = (n: number) => g(n).replace(/ /g, '\u00a0');
 const signed = (n: number) => `${n < 0 ? '−' : '+'}${g(Math.abs(n))}`;
 
 export const M3: Record<string, LessonContent> = {
@@ -755,19 +757,26 @@ export const M3: Record<string, LessonContent> = {
 };
 
 /** Year of investing 1 000 грн. With the Figma choices it ends at 1 738 грн for 1 600 грн of own money. */
+const FB = {
+  split: require('../../../assets/img/sim/s3-fb-split.png'),
+  hold: require('../../../assets/img/sim/s3-fb-hold.png'),
+  sell: require('../../../assets/img/sim/s3-fb-sell.png'),
+  scam: require('../../../assets/img/sim/s3-fb-scam.png'),
+  reinvest: require('../../../assets/img/sim/s3-fb-reinvest.png'),
+  auto: require('../../../assets/img/sim/s3-fb-auto.png'),
+};
 const COUPON = 0.074; // half-year coupon of a 15% OVDP
 
-const parts = (s: SimState) => {
-  const list = [`ОВДП ${Math.round(s.ovdp)}`, `фонд ${Math.round(s.fund)}`];
-  if (s.sold && s.cash) list.push(`на картці ${Math.round(s.cash)}`);
-  return list.join(' · ');
-};
-
 export const M3_SIM: MonthSim = {
-  chips: ['Практика', 'Модуль 3'],
   title: 'Перші 1 000 грн інвестицій',
-  text: 'Рік за 5 хвилин: 5 рішень і події, що трапляються з кожним інвестором.',
-  sub: 'Профіль – з уроку «Ризик і дохідність».',
+  text: 'Рік за 5 хвилин: 5 рішень і події, що трапляються з кожним інвестором. Гроші віртуальні.',
+  portfolio: {
+    tiles: [
+      { pic: require('../../../assets/img/sim/s3-coin.png'), value: '1 000 грн', label: 'стартова сума' },
+      { pic: require('../../../assets/img/sim/s3-calendar.png'), value: '12 міс', label: 'рік у симуляції' },
+    ],
+    decisions: '5 рішень за рік',
+  },
   get intro(): [string, string][] {
     return [
       ['Стартова сума', '1 000 грн'],
@@ -778,13 +787,13 @@ export const M3_SIM: MonthSim = {
   noteStyle: 'note',
   next: 'Наступний крок',
   resultCta: 'Далі: тест модуля 3',
-  init: { cash: 1000, ovdp: 0, fund: 0, invested: 1000, sold: 0, auto: 0 },
+  init: { cash: 1000, ovdp: 0, fund: 0, invested: 1000, sold: 0, auto: 0, coupon: 0 },
   steps: [
     {
       label: '1 міс',
       text: () => `У тебе 1 000 грн і профіль «${PROFILES[memo.profile]}». Куди вкласти?`,
       options: [
-        { label: 'Порівну: ОВДП і індексний фонд', amount: '500 + 500', act: 'split', good: true, fb: { title: 'Гарний вибір', text: 'ОВДП дають спокій, фонд – зростання на довгий строк. І жодної «гарячої» поради.' } },
+        { label: 'Порівну: ОВДП і індексний фонд', amount: '500 + 500', act: 'split', good: true, avatar: FB.split, fb: { title: 'Гарний вибір', text: 'ОВДП дають спокій, фонд – зростання на довгий строк. І жодної «гарячої» поради.' } },
         { label: 'Усе в акції компанії, яку хвалять у TikTok', amount: '1 000', retry: true, good: false, fb: { title: 'Усе в одному\nкошику', text: 'Порада з TikTok – не аналіз, а одна компанія може впасти на 50% і більше. Як розподілити ризик?' } },
         { label: 'Усе в ОВДП', amount: '1 000', retry: true, good: false, fb: { title: 'Спокійно, але\nбез зростання', text: 'ОВДП не впадуть, але для довгого строку обережному профілю варто додати трохи фонду. Як поєднати спокій і зростання?' } },
       ],
@@ -793,43 +802,45 @@ export const M3_SIM: MonthSim = {
       label: '3 міс',
       text: 'Новини лякають: фонд упав на 12%, твої 500 грн тепер 440 грн.',
       options: [
-        { label: 'Тримати, гроші на довгий строк', amount: '0 грн', act: 'hold', good: true, fb: { title: 'Витримка\nспрацювала', text: 'Падіння – звична частина ринку. За два місяці фонд відновився до 470 грн.' } },
-        { label: 'Продати фонд, поки не стало гірше', amount: '−60 грн', act: 'sell', good: false, fb: { title: 'Продаж\nу мінус', text: 'Продаж зафіксував втрату, а через два місяці фонд почав відновлюватися. Згадай урок «Акції та фонди».' } },
+        { label: 'Тримати, гроші на довгий строк', amount: '0 грн', act: 'hold', good: true, avatar: FB.hold, fb: { title: 'Витримка\nспрацювала', text: 'Падіння – звична частина ринку. За два місяці фонд відновився до 470 грн.' } },
+        { label: 'Продати фонд, поки не стало гірше', amount: '−60 грн', act: 'sell', good: false, preview: true, avatar: FB.sell, fb: { title: 'Продаж\nу мінус', text: 'Продаж зафіксував втрату, а через два місяці фонд почав відновлюватися. Згадай урок «Акції та фонди».' } },
       ],
     },
     {
       label: '5 міс',
-      text: 'Telegram, «Крипто-бот Profit»: «+5% щодня гарантовано! Переказуй від 300 грн на картку менеджера».',
+      text: 'Тобі в Telegram написав бот. Що зробиш?',
+      art: 'sim3-tg',
       options: [
-        { label: 'Не відповідати й поскаржитись', amount: '0 грн', good: true, fb: { title: 'Шахраї\nбез улову', text: 'Гарантія, нереальний дохід і переказ на картку особи. Твій чекліст з уроку про шахраїв спрацював.' } },
+        { label: 'Не відповідати й поскаржитись', amount: '0 грн', good: true, avatar: FB.scam, fb: { title: 'Шахраї\nбез улову', text: 'Гарантія, нереальний дохід і переказ на картку особи. Твій чекліст з уроку про шахраїв спрацював.' } },
         { label: 'Переказати 300 грн на пробу', amount: '−300 грн', act: 'scam', good: false, fb: { title: 'Гроші\nне повернуться', text: 'Гарантовані +5% щодня – ознака шахраїв, а переказ на картку особи не скасувати. Що краще зробити?' } },
       ],
     },
     {
       label: '6 міс',
-      text: (s) => `Прийшли перші відсотки за ОВДП: +${Math.round(s.ovdp * COUPON)} грн. Що з ними зробити?`,
+      text: (s) => `Прийшли перші відсотки за ОВДП: +${s.coupon} грн. Що з ними зробити?`,
       options: [
-        { label: 'Вкласти у фонд', amount: (s) => `+${Math.round(s.ovdp * COUPON)} у фонд`, act: 'reinvest', good: true, fb: { title: 'Відсоток\nпрацює', text: 'Це складний відсоток з уроку «Депозит»: дохід приносить новий дохід.' } },
-        { label: 'Витратити на каву', amount: (s) => `−${Math.round(s.ovdp * COUPON)} грн`, act: 'spend', good: false, fb: { title: 'Дохід\nрозчинився', text: 'Кава – це приємно, але так відсотки перестають працювати. Що дасть їм рости далі?' } },
+        { label: 'Вкласти у фонд', amount: (s) => `+${s.coupon} у фонд`, act: 'reinvest', good: true, avatar: FB.reinvest, fb: { title: 'Відсоток\nпрацює', text: 'Це складний відсоток з уроку «Депозит»: дохід приносить новий дохід.' } },
+        { label: 'Витратити на каву', amount: (s) => `−${s.coupon} грн`, act: 'spend', good: false, fb: { title: 'Дохід\nрозчинився', text: 'Кава – це приємно, але так відсотки перестають працювати. Що дасть їм рости далі?' } },
       ],
     },
     {
       label: '9 міс',
       text: 'Подушка вже зібрана. Додавати щось до портфеля щомісяця?',
       options: [
-        { label: 'Так, автопоповнення фонду на 200 грн', amount: '200 грн/міс', act: 'auto', good: true, fb: { title: 'Звичка\nпрацює', text: 'Як «спочатку заплати собі», тільки для інвестицій. Подивімося, що буде наприкінці року.' } },
+        { label: 'Так, автопоповнення фонду на 200 грн', amount: '200 грн/міс', act: 'auto', good: true, avatar: FB.auto, fb: { title: 'Звичка\nпрацює', text: 'Як «спочатку заплати собі», тільки для інвестицій. Подивімося, що буде наприкінці року.' } },
         { label: 'Ні, вистачить 1 000 грн', amount: '0 грн', good: true, fb: { title: 'Теж\nваріант', text: 'Портфель працюватиме й так, але регулярні внески ростуть швидше. Подивімося, що буде наприкінці року.' } },
       ],
     },
   ],
   // Market events between the decisions follow the Figma story: −12% by month 3, back to 470 by month 5, 525 by month 9, +10% by the year end.
+  // The half-year OVDP coupon lands in OVDP (month 6), then goes to the fund or is spent.
   apply: (prev, o, i) => {
     const s = { ...prev };
-    const coupon = Math.round(s.ovdp * COUPON);
     if (i === 0) {
       s.ovdp = 500;
       s.fund = 500 * 0.88;
       s.cash = 0;
+      s.coupon = Math.round(s.ovdp * COUPON);
     }
     if (i === 1) {
       if (o.act === 'sell') {
@@ -840,41 +851,29 @@ export const M3_SIM: MonthSim = {
     }
     if (i === 2) {
       if (o.act === 'scam') s.invested += 300;
-      s.cash += Math.round(s.ovdp * COUPON);
+      s.ovdp += s.coupon;
     }
     if (i === 3) {
-      if (o.act === 'reinvest') s.fund += coupon;
-      s.cash -= coupon;
+      s.ovdp -= s.coupon;
+      if (o.act === 'reinvest') s.fund += s.coupon;
       s.fund = (s.fund * 525) / 507;
     }
     if (i === 4) {
       s.auto = o.act === 'auto' ? 1 : 0;
       s.fund = Math.floor(s.fund * 1.1 + s.auto * 624);
       s.invested += s.auto * 600;
-      s.ovdp += coupon;
+      s.ovdp += s.coupon;
     }
     return s;
   },
-  card: (s) => {
-    const total = s.ovdp + s.fund + s.cash;
-    return {
-      label: 'Портфель',
-      value: g(total),
-      aside: s.ovdp + s.fund ? parts(s) : 'ще не вкладено',
-      foot: `Вкладено своїх: ${g(s.invested)}`,
-    };
-  },
+  card: (s) => ({ label: 'Портфель', value: g(s.ovdp + s.fund + s.cash), foot: '' }),
   result: (s) => {
     const total = Math.round(s.ovdp + s.fund + s.cash);
-    const profit = total - s.invested;
     return {
-      title: `Рік інвестування: ${signed(profit)}`,
-      stats: [
-        [g(total), `портфель · ${parts(s)}`],
-        [g(s.invested), 'вкладено своїх за рік'],
-      ],
-      rows: [[s.sold ? 'Дохід після продажу в паніці' : 'Дохід без жодного продажу в паніці', signed(profit)]],
-      callout: `У твоєму розподілі на фонд акцій – ${g(memo.basket[2])}. Почни з перших 1 000 грн, коли подушка на ${g(memo.cushion)} буде готова.`,
+      title: `Рік інвестування:\n${signed(total - s.invested)}`,
+      stats: [],
+      rows: [],
+      callout: `У твоєму розподілі на фонд акцій – ${nb(memo.basket[2])}. Почни з перших 1\u00a0000\u00a0грн, коли подушка на ${nb(memo.cushion)} буде готова.`,
     };
   },
 };

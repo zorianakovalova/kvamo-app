@@ -513,7 +513,7 @@ const AVATAR = {
 };
 
 /** Answer feedback panel: Unbounded title in the tone colour, mascot on the top right, actions below. */
-export function FeedbackPanel({ tone, title, text, children }: { tone: Tone; title: string; text: string; children: ReactNode }) {
+export function FeedbackPanel({ tone, title, text, avatar, children }: { tone: Tone; title: string; text: string; avatar?: number; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const color = tone === 'right' ? colors.brand : tone === 'wrong' ? colors.error : LESSON.risk;
   return (
@@ -523,7 +523,7 @@ export function FeedbackPanel({ tone, title, text, children }: { tone: Tone; tit
           <Text variant="title1" color={color} style={{ flex: 1, paddingRight: 96 }} accessibilityRole="header">
             {title}
           </Text>
-          <Image source={AVATAR[tone]} style={styles.avatar} contentFit="cover" />
+          <Image source={avatar ?? AVATAR[tone]} style={styles.avatar} contentFit="cover" />
         </View>
         <Text variant="text16">
           {text}
