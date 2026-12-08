@@ -5,7 +5,7 @@ import { View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { CloseNav, Screen, ScreenHeader } from '@/components/Screen';
-import { Sheet } from '@/components/Sheet';
+import { LeaveSheet } from '@/components/lesson/LessonUI';
 import { SignInOptions } from '@/components/SignInOptions';
 import { Text } from '@/components/Text';
 import { useProfile } from '@/store/profile';
@@ -52,24 +52,18 @@ export default function SaveProgress() {
       </View>
       <ScreenHeader title="Збережи свій прогрес" description="Щоб не втратити стрик і пройдені уроки, навіть на новому телефоні." />
 
-      <Sheet
+      <LeaveSheet
         visible={askSkip}
-        onClose={() => setAskSkip(false)}
         title="Не зберігати прогрес?"
-        description="Без акаунта стрик і пройдені уроки залишаться лише на цьому телефоні. Якщо видалиш застосунок, вони зникнуть."
-      >
-        <View style={{ gap: space.sm }}>
-          <Button label="Зберегти прогрес" onPress={() => setAskSkip(false)} />
-          <Button
-            label="Не зберігати"
-            variant="link"
-            onPress={() => {
-              setAskSkip(false);
-              router.replace('/account/reminders');
-            }}
-          />
-        </View>
-      </Sheet>
+        text="Стрик і уроки залишаться лише на цьому телефоні. Якщо видалиш застосунок або зміниш телефон, вони зникнуть. Акаунт можна створити пізніше в профілі."
+        stay="Зберегти прогрес"
+        leave="Не зберігати"
+        onStay={() => setAskSkip(false)}
+        onLeave={() => {
+          setAskSkip(false);
+          router.replace('/account/reminders');
+        }}
+      />
     </Screen>
   );
 }

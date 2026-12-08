@@ -64,10 +64,10 @@ export default function Code() {
         </View>
       }
     >
-      <ScreenHeader title={phone ? 'Код з SMS' : 'Код з листа'} description={`Надіслали 6 цифр на ${to}`} />
+      <ScreenHeader title={phone ? 'Введи код з SMS' : 'Введи код з листа'} description={phone ? `Ми надіслали SMS з 6 цифрами на\n${to}` : `Ми надіслали 6 цифр на ${to}`} />
 
       <View style={{ gap: space.sm }}>
-        <Text variant="text14Strong" style={{ paddingHorizontal: 20 }}>
+        <Text variant="text14Strong" style={{ paddingHorizontal: 4 }}>
           {phone ? 'Код з SMS' : 'Код з листа'}
         </Text>
         <Pressable onPress={() => input.current?.focus()} style={styles.boxes} accessibilityLabel={`Код, введено ${code.length} з ${LEN} цифр`}>
@@ -92,7 +92,7 @@ export default function Code() {
           style={styles.hidden}
           accessibilityLabel="Код підтвердження"
         />
-        <View style={{ paddingHorizontal: 20 }}>
+        <View style={{ paddingHorizontal: 4 }}>
           {incomplete ? (
             <Text variant="text14Medium" color={ERROR}>
               Введи всі 6 цифр з {source}.
@@ -124,10 +124,9 @@ export default function Code() {
 }
 
 const styles = StyleSheet.create({
-  boxes: { flexDirection: 'row', gap: 8, paddingHorizontal: 16 },
+  boxes: { flexDirection: 'row', gap: 8, marginHorizontal: -4 },
   box: {
     flex: 1,
-    maxWidth: 54,
     height: 56,
     borderRadius: 12,
     backgroundColor: '#fff',
@@ -137,6 +136,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   boxActive: { borderColor: colors.ink },
-  link: { minHeight: 44, paddingHorizontal: 20, paddingVertical: 12, justifyContent: 'center' },
+  link: { minHeight: 44, paddingVertical: 12, justifyContent: 'center' },
   hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },
 });

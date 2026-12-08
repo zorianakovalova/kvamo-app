@@ -22,9 +22,9 @@ export default function GoalScreen() {
       footer={
         <>
           {none && (
-            <Text variant="subheadline" color={colors.textSecondary} style={{ textAlign: 'center' }}>
-              Можна нічого не обирати. Ми складемо рекомендований порядок тем для старту.
-            </Text>
+            <View style={styles.note}>
+              <Text variant="text14">Можна нічого не обирати. Ми складемо рекомендований порядок тем для старту.</Text>
+            </View>
           )}
           <Button label={none ? 'Скласти порядок за мене' : 'Далі'} onPress={() => router.push('/onboarding/time')} />
         </>
@@ -38,7 +38,10 @@ export default function GoalScreen() {
         {goals.includes('other') && (
           <View style={{ gap: space.sm, marginTop: space.sm }}>
             <Text variant="subheadlineStrong" style={{ paddingHorizontal: space.sm }}>
-              Твоя мета (необовʼязково)
+              Твоя мета{' '}
+              <Text variant="subheadline" color={colors.textSecondary}>
+                {"(необов'язково)"}
+              </Text>
             </Text>
             <TextInput
               value={otherGoal}
@@ -56,14 +59,13 @@ export default function GoalScreen() {
 }
 
 const styles = StyleSheet.create({
+  note: { backgroundColor: colors.surface, borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 13 },
   input: {
     ...type.body,
     color: colors.textPrimary,
     height: 56,
     borderRadius: radius.lg,
     paddingHorizontal: space.lg,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.borderGlass,
+    backgroundColor: colors.surface,
   },
 });

@@ -11,13 +11,19 @@ import { QUIZ } from '@/data/onboarding';
 import { useProfile } from '@/store/profile';
 import { colors, radius, space } from '@/theme/tokens';
 
-const mascot = require('../../../assets/img/result-mascot.png');
+const MASCOT = {
+  strong: require('../../../assets/img/result-3.png'),
+  good: require('../../../assets/img/result-2.png'),
+  start: require('../../../assets/img/result-0.png'),
+  skip: require('../../../assets/img/result-skip.png'),
+};
+const LEARN = '#e8a740';
 
 function verdict(score: number | null) {
-  if (score === null) return { title: 'Почнемо з основ', text: 'Без тесту теж можна. Почнемо з базових тем, а складніші будуть далі на шляху.' };
-  if (score === 3) return { title: 'Сильна база!', text: 'Ти добре орієнтуєшся в основах. Підберемо теми, де можна піти глибше.' };
-  if (score === 2) return { title: 'Хороший старт!', text: 'Ти знаєш більше, ніж багато однолітків. Почнемо з тем, де є прогалини.' };
-  return { title: 'Є з чого почати', text: 'Саме для цього Квамо. Почнемо з простого і рухатимемось крок за кроком.' };
+  if (score === null) return { title: 'Почнемо з основ', text: 'Рівень визначимо по ходу перших уроків. Тест можна пройти пізніше в профілі.', pic: MASCOT.skip };
+  if (score === 3) return { title: 'Сильна база!', text: 'Ти вже добре орієнтуєшся.\nБудемо рухатися швидше й більше практикуватися на реальних ситуаціях.', pic: MASCOT.strong };
+  if (score === 2) return { title: 'Хороший старт!', text: 'Ти знаєш більше, ніж багато однолітків. Почнемо з тем, де є прогалини.', pic: MASCOT.good };
+  return { title: 'Є з чого почати', text: 'Це нормально: саме для цього існує Квамо. Пояснимо все з нуля, простими словами.', pic: MASCOT.start };
 }
 
 /** 07 Test result: score, verdict and which topics we will study. */
@@ -27,9 +33,12 @@ export default function Result() {
   const v = verdict(score);
 
   return (
-    <Screen bodyStyle={{ gap: space.lg, paddingTop: space.xl }} footer={<Button label="Налаштувати навчання" onPress={() => router.push('/onboarding/goal')} />}>
-      <View style={styles.illustration}>
-        <Image source={mascot} style={styles.mascot} contentFit="contain" />
+    <Screen
+      bodyStyle={score === null ? { flexGrow: 1, justifyContent: 'center', gap: space.lg } : { gap: space.lg, paddingTop: space.xl }}
+      footer={<Button label="Налаштувати навчання" onPress={() => router.push('/onboarding/goal')} />}
+    >
+      <View style={[styles.illustration, score === null && { height: 200 }]}>
+        <Image source={v.pic} style={score === null ? { width: 200, height: 200 } : styles.mascot} contentFit="contain" />
         {score !== null && (
           <View style={styles.score}>
             <Text variant="title1" color={colors.textInverse}>
@@ -39,7 +48,7 @@ export default function Result() {
         )}
       </View>
 
-      <View style={{ gap: space.xxxl, alignItems: 'center' }}>
+      <View style={{ gap: score === null ? 0 : space.xxxl, alignItems: 'center' }}>
         {score !== null && <Chip label={`Правильних відповідей: ${score} з ${QUIZ.length}`} size="md" style={{ alignSelf: 'center' }} />}
         <ScreenHeader title={v.title} description={v.text} align="center" />
       </View>
@@ -54,7 +63,7 @@ export default function Result() {
                   {q.topic}
                 </Text>
                 <View style={styles.status}>
-                  <Icon name={known ? 'check' : 'flag'} size={16} color={known ? colors.brand : colors.textSecondary} />
+                  <Icon name={known ? 'check' : 'flag'} size={16} color={known ? colors.brand : LEARN} />
                   <Text variant="text14Strong">
                     {known ? 'знаєш' : 'вивчимо'}
                   </Text>

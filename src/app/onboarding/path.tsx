@@ -33,7 +33,7 @@ export default function YourPath() {
   const ownLabel = own ? own.charAt(0).toUpperCase() + own.slice(1) : '';
   const phrases = chosen.map((g) => g.phrase);
   if (own) phrases.push(`«${ownLabel}»`);
-  const goalRows = [...chosen.map((g) => ({ label: g.label, tag: 'Твоя мета' })), ...(own ? [{ label: ownLabel, tag: 'Своя мета' }] : [])];
+  const goalRows = [...chosen.map((g) => ({ label: g.phrase.charAt(0).toUpperCase() + g.phrase.slice(1), tag: 'Твоя мета' })), ...(own ? [{ label: ownLabel, tag: 'Своя мета' }] : [])];
   const recommended = phrases.length === 0;
   const description = recommended
     ? 'Мету не обрано, тож ми склали порядок, з якого зазвичай починають.'

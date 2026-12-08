@@ -36,7 +36,6 @@ export default function Streak() {
 
   return (
     <Screen
-      background="gradient"
       bodyStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 0, paddingTop: 28, gap: space.lg, alignItems: 'center' }}
       behind={<Image source={frog} contentFit="contain" style={{ position: 'absolute', left: width - FROG.w, top: insets.top, width: FROG.w, height: FROG.h }} />}
       footer={<Button label="Зберегти стрик" onPress={next} />}

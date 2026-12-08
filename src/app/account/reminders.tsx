@@ -8,7 +8,8 @@ import { GlassButton } from '@/components/GlassButton';
 import { Icon } from '@/components/Icon';
 import { ToggleRow } from '@/components/profile/ProfileUI';
 import { CloseNav, Screen, ScreenHeader } from '@/components/Screen';
-import { Sheet } from '@/components/Sheet';
+import { BottomSheet } from '@/components/library/LibraryUI';
+import { OptionCard } from '@/components/OptionCard';
 import { Text } from '@/components/Text';
 import { findLesson } from '@/data/modules';
 import { cancelReminders, scheduleReminders, type PermissionResult } from '@/lib/reminders';
@@ -176,15 +177,31 @@ export default function RemindersScreen() {
         </View>
       )}
 
-      <Sheet visible={sheet === 'freq'} onClose={() => setSheet(null)} title="Як часто нагадувати?">
-        <View style={{ gap: space.sm }}>
-          {(['daily', 'off'] as const).map((f) => (
-            <Row key={f} label={f === 'daily' ? 'Щодня' : 'Не нагадувати'} selected={frequency === f} onPress={() => (setFrequency(f), setSheet(null))} />
-          ))}
+      <BottomSheet visible={sheet === 'freq'} onClose={() => setSheet(null)} background={colors.backgroundTertiary}>
+        <Text variant="title1" accessibilityRole="header" style={styles.sheetTitle}>
+          Як часто нагадувати?
+        </Text>
+        <View style={{ gap: space.sm }} accessibilityRole="radiogroup">
+          {(['daily', 'off'] as const).map((f) => {
+            const on = frequency === f;
+            return (
+              <OptionCard key={f} selected={on} onPress={() => (setFrequency(f), setSheet(null))}>
+                <Text variant="text16Medium" color={on ? colors.textInverse : colors.textPrimary}>
+                  {f === 'daily' ? 'Щодня' : 'Не нагадувати'}
+                </Text>
+                <Text variant="text14" color={on ? colors.textInverse : colors.textSecondary}>
+                  {f === 'daily' ? 'Дні тижня обереш на екрані нагадувань' : 'Увімкнути нагадування можна в профілі'}
+                </Text>
+              </OptionCard>
+            );
+          })}
         </View>
-      </Sheet>
+      </BottomSheet>
 
-      <Sheet visible={sheet === 'time'} onClose={() => setSheet(null)} title="О котрій нагадувати?" titleVariant="title1">
+      <BottomSheet visible={sheet === 'time'} onClose={() => setSheet(null)} background={colors.backgroundTertiary}>
+        <Text variant="title1" accessibilityRole="header" style={styles.sheetTitle}>
+          Коли нагадувати?
+        </Text>
         <Text variant="subheadlineStrong" style={{ marginBottom: space.sm }}>
           Швидкий вибір
         </Text>
@@ -252,7 +269,7 @@ export default function RemindersScreen() {
           {customError ?? '24-годинний формат, як у будильнику'}
         </Text>
         <Button label="Зберегти час" onPress={saveTime} style={{ marginTop: space.lg }} />
-      </Sheet>
+      </BottomSheet>
     </Screen>
   );
 }
@@ -269,17 +286,6 @@ function Picker({ label, value, onPress, small }: { label: string; value: string
         </Text>
       </View>
       <Icon name="chevronRight" size={24} />
-    </Pressable>
-  );
-}
-
-function Row({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: selected }} style={[styles.row, selected && styles.dayOn]}>
-      <Text variant="bodyMedium" color={selected ? colors.textInverse : colors.textPrimary} style={{ flex: 1 }}>
-        {label}
-      </Text>
-      {selected && <Icon name="check" size={20} color={colors.textInverse} />}
     </Pressable>
   );
 }
@@ -305,6 +311,7 @@ function Banner({ icon, text, danger, action }: { icon: 'check' | 'alert'; text:
 }
 
 const styles = StyleSheet.create({
+  sheetTitle: { marginTop: space.xl, marginBottom: space.lg, paddingHorizontal: 4 },
   preview: { flexDirection: 'row', gap: space.md, padding: space.md, borderRadius: radius.xl, backgroundColor: colors.surfaceSubtle },
   appIcon: { width: 40, height: 40, borderRadius: radius.md },
   pickers: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg },

@@ -99,7 +99,8 @@ export const type = {
   captionMedium: sys(12, 16, '500'),
   caption2: sys(11, 13, '600', 0.66),
   /** Navigation v2 scale from Figma (Unbounded 32/40, 24/32, 16/24 and SF Pro 20/28, 16/24, 14/20). */
-  screenTitle: display(32, 40),
+  // Web Unbounded runs ≈ 5% wider than Figma; tighter tracking keeps Figma's line breaks («Твій шлях готовий» on one line).
+  screenTitle: display(32, 40, -1.1),
   number24: display(24, 32),
   display16: display(16, 24),
   text20Strong: sys(20, 28, '600'),

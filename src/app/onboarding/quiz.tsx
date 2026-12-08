@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { OptionCard } from '@/components/OptionCard';
-import { FlowNav, Screen } from '@/components/Screen';
+import { FlowNav, PickHint, Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { QUIZ } from '@/data/onboarding';
 import { useProfile } from '@/store/profile';
@@ -37,7 +37,8 @@ export default function Quiz() {
       bodyStyle={{ gap: space.xxl }}
       footer={
         <>
-          <Button label={last ? 'Дізнатися результат' : 'Далі'} disabled={chosen == null} onPress={next} />
+          {chosen == null ? <PickHint text="Обери відповідь, щоб продовжити" /> : null}
+          <Button label={last ? 'Дізнатися результат' : 'Далі'} variant={chosen == null ? 'secondary' : 'primary'} disabled={chosen == null} onPress={next} />
           <Button label="Пропустити тест" variant="link" onPress={skip} />
         </>
       }

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { OptionCard } from '@/components/OptionCard';
-import { FlowNav, Screen, ScreenHeader } from '@/components/Screen';
+import { FlowNav, PickHint, Screen, ScreenHeader } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TIME_OPTIONS } from '@/data/onboarding';
 import { useProfile } from '@/store/profile';
@@ -16,7 +16,12 @@ export default function TimeScreen() {
     <Screen
       nav={<FlowNav total={4} done={2} />}
       bodyStyle={{ gap: space.xxl }}
-      footer={<Button label="Далі" disabled={minutes == null} onPress={() => router.push('/onboarding/path')} />}
+      footer={
+        <>
+          {minutes == null ? <PickHint text="Обери варіант, щоб продовжити" /> : null}
+          <Button label="Далі" variant={minutes == null ? 'secondary' : 'primary'} disabled={minutes == null} onPress={() => router.push('/onboarding/path')} />
+        </>
+      }
     >
       <ScreenHeader title="Скільки часу на день?" description="Один урок триває 3–5 хвилин" />
       <View style={{ gap: space.md }} accessibilityRole="radiogroup">

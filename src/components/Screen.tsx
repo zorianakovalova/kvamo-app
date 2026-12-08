@@ -50,6 +50,15 @@ export function Screen({ background = 'tertiary', nav, children, footer, scroll 
 }
 
 /** Nav for the onboarding flow: progress pill and a close button that leaves to the welcome screen. */
+/** Grey line above a disabled «Далі»: what to do to go on (Figma 04, 09). */
+export function PickHint({ text }: { text: string }) {
+  return (
+    <Text variant="text14" color={colors.textSecondary} style={{ textAlign: 'center' }}>
+      {text}
+    </Text>
+  );
+}
+
 export function FlowNav({ total, done }: { total: number; done: number }) {
   return (
     <>
