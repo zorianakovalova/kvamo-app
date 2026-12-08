@@ -12,6 +12,7 @@ import { ChoiceChips, Header, LessonFrame } from './LessonUI';
 type Props = { step: OvdpStep; total: number; done: number; onNext: () => void; onClose: () => void };
 
 const num = (n: number) => Math.round(n).toLocaleString('uk-UA').replace(/\s/g, ' ');
+const rate = (n: number) => String(n).replace('.', ',');
 const TERMS = ['6 місяців', '1 рік', '2 роки'];
 const YEARS = [0.5, 1, 2];
 const TERM_IN = ['на 6 місяців', 'на рік', 'на 2 роки'];
@@ -37,7 +38,7 @@ export function OvdpView({ step, total, done, onNext, onClose }: Props) {
     const diff = ovdp - dep;
     const title = diff >= 0 ? `З ОВДП заробиш на ${num(diff)} грн більше` : `З депозитом заробиш на ${num(-diff)} грн більше`;
     const rows = [
-      { label: 'У депозит', sub: `${b.deposit}%, але ${num(tax)} грн забере податок`, value: dep, best: diff < 0 },
+      { label: 'У депозит', sub: `${rate(b.deposit)}%, але ${num(tax)} грн забере податок`, value: dep, best: diff < 0 },
       { label: 'В ОВДП', sub: `${b.ovdp}% і без податку`, value: ovdp, best: diff >= 0 },
     ];
     return (
@@ -146,7 +147,7 @@ export function OvdpView({ step, total, done, onNext, onClose }: Props) {
             <Text variant="text16" style={{ flex: 1 }}>
               Депозит
             </Text>
-            <Text variant="text16Strong">{b.deposit}% на рік</Text>
+            <Text variant="text16Strong">{rate(b.deposit)}% на рік</Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.row}>
@@ -156,6 +157,9 @@ export function OvdpView({ step, total, done, onNext, onClose }: Props) {
             <Text variant="text16Strong">{b.ovdp}% на рік</Text>
           </View>
         </View>
+        <Text variant="text14" color={colors.textSecondary} style={styles.pad}>
+          {step.rateNote}
+        </Text>
       </View>
       <View style={{ gap: 16 }}>
         <Text variant="text14" color={colors.textSecondary} style={styles.pad}>

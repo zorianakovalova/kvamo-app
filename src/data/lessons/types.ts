@@ -477,6 +477,8 @@ export type OvdpStep = Base & {
   banks: { name: string; deposit: number; ovdp: number }[];
   /** Tax on deposit interest (0.23 = 23%). */
   tax: number;
+  /** Under the preset rates: they are approximate. */
+  rateNote: string;
   note: string;
   footnote: string;
 };
