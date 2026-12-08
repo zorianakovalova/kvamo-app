@@ -93,6 +93,11 @@ export type Art =
   | 'v-m2-coins'
   | 'v-m2-q2y'
   | 'v-m2-lock'
+  | 'v-m2-dream'
+  | 'v-m2-goal3'
+  | 'v-m2-split'
+  | 'v-m2-tricks'
+  | 'v-m2-order'
   | 'v-m2-recall'
   | 'v-m2-was'
   | 'v-m2-try'
@@ -245,6 +250,9 @@ export type PricesStep = Base & {
 /** Deposit calculator (Figma 2 · 5.7–5.8): start sum from the cushion lesson, monthly top-up, rate, term. */
 export type DepositStep = Base & { kind: 'deposit'; title: string; text: string; add: number; rate: number };
 
+/** Savings goal practice (Figma 2 · 6.7–6.8): what, how much, by when, then the plan check. */
+export type GoalStep = Base & { kind: 'goal'; title: string; name: string; sum: number };
+
 export type CushionStep = Base & { kind: 'cushion'; title: string; text: string; fields: { label: string; value: number }[]; resultTitle: string };
 
 /** Values the learner entered in a calculator practice. */
@@ -275,7 +283,7 @@ export type CalcStep = Base & {
   result: (s: CalcState) => { title?: string; text?: string; blocks: Block[]; cta?: string; save?: { label: string; id: string } };
 };
 
-export type Step = ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep | HabitsStep | ReduceStep | CushionStep | PricesStep | DepositStep;
+export type Step = ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep | HabitsStep | ReduceStep | CushionStep | PricesStep | DepositStep | GoalStep;
 
 export type Done = {
   title?: string;
