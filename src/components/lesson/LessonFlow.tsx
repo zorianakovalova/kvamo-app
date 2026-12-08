@@ -162,6 +162,7 @@ function QuestionView({ step, total, done, onNext, onClose }: StepProps<Question
       <Header chips={step.chips} count={step.count} />
       {step.art ? <ArtImage art={step.art} /> : null}
       <Header title={step.q} sub={step.sub} />
+      {step.visual ? <ArtImage art={step.visual} alt={step.visualAlt} /> : null}
       {step.icons ? (
         <View style={styles.grid} accessibilityRole="radiogroup">
           {step.options.map((o, i) => (
@@ -189,16 +190,25 @@ function SituationView({ step, total, done, onNext, onClose }: StepProps<Situati
   const option = picked === null ? null : step.options[picked];
   const feedback = option ? (
     <FeedbackPanel tone={option.good ? 'right' : 'risk'} title={option.fb.title} text={option.fb.text}>
-      <Button label="Далі" onPress={() => onNext()} />
+      {option.retry ? (
+        <>
+          <Button label="Обрати інакше" onPress={() => setPicked(null)} />
+          <Button label="Далі" variant="link" onPress={() => onNext()} />
+        </>
+      ) : (
+        <Button label="Далі" onPress={() => onNext()} />
+      )}
     </FeedbackPanel>
   ) : null;
-  // Figma 1.6: after a risky pick the chosen option turns red and the good one is shown in green.
-  const state = (i: number): OptionState => (picked === null ? 'idle' : step.options[i].good ? 'right' : i === picked ? 'wrong' : 'idle');
+  // Figma 1.6: after a risky pick the chosen option turns red and the good one is shown in green (not when a retry is offered).
+  const state = (i: number): OptionState =>
+    picked === null ? 'idle' : i === picked ? (option!.good ? 'right' : 'wrong') : step.options[i].good && !option!.retry ? 'right' : 'idle';
   return (
     <LessonFrame total={total} done={done} onClose={onClose} feedback={feedback}>
       <Header chips={step.chips} />
       {step.art ? <ArtImage art={step.art} /> : null}
       <Header title={step.q} />
+      {step.visual ? <ArtImage art={step.visual} alt={step.visualAlt} /> : null}
       <View style={{ gap: space.sm }} accessibilityRole="radiogroup">
         {step.options.map((o, i) => (
           <Option key={o.label} label={o.label} state={state(i)} disabled={picked !== null} onPress={() => setPicked(i)} />

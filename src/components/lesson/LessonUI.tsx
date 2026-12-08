@@ -172,6 +172,24 @@ function BlockView({ block: b }: { block: Block }) {
         </View>
       );
     case 'list':
+      if (b.pics) {
+        const pics = b.pics;
+        return (
+          <View style={[styles.card, { paddingVertical: 4 }]}>
+            {b.items.map(([title, text], i) => (
+              <View key={title} style={[styles.picItem, i < b.items.length - 1 && styles.divider]}>
+                <Image source={ART[pics[i]].src} style={{ width: 64, height: 64, borderRadius: 16 }} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text variant="text16Medium">{title}</Text>
+                  <Text variant="text14" color={colors.textSecondary}>
+                    {text}
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        );
+      }
       return (
         <View style={[styles.card, { paddingVertical: space.sm }]}>
           {b.items.map(([title, text], i) => (
@@ -686,6 +704,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 47, paddingVertical: space.md },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth * 2, borderBottomColor: 'rgba(11,16,13,0.1)' },
   listItem: { flexDirection: 'row', gap: space.md, paddingVertical: space.md },
+  picItem: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: space.md },
   stepItem: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
   num: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   shareSeg: { flexBasis: 0, minWidth: 56, height: 56, alignItems: 'center', justifyContent: 'center' },

@@ -16,7 +16,7 @@ export type Block =
   | { t: 'message'; text: string }
   /** White card with plain text (Figma 3.4 «Note»). */
   | { t: 'card'; text: string }
-  | { t: 'list'; items: [string, string][] }
+  | { t: 'list'; items: [string, string][]; /** Object pictures instead of numbers (Figma 2 · 1.2). */ pics?: Art[] }
   | { t: 'steps'; title?: string; items: [string, string][] }
   | { t: 'split'; items: { label: string; value: string; share: number }[] }
   /** Proportion chips over a split card for one income (Figma 4.5). */
@@ -75,6 +75,12 @@ export type Art =
   | 'sim1-fri'
   | 'test1-intro'
   | 't1-contract'
+  | 'pre-m2-cushion'
+  | 'v-m2-bonus'
+  | 'skill-m2-1'
+  | 'skill-m2-2'
+  | 'skill-m2-3'
+  | 'skill-m2-4'
   | 't1-card'
   | 't1-calendar'
   | 't1-cashback'
@@ -130,6 +136,9 @@ export type QuestionStep = Base & {
   note?: string;
   /** Object pictures: options become a 2×2 tile grid (Figma 1.4). */
   icons?: Obj[];
+  /** Picture between the question and the options (Figma 2 · 1.3). */
+  visual?: Art;
+  visualAlt?: string;
   right: Feedback;
   /** Module 1 (Figma «Перевір себе · помилка»): a wrong answer shows «Не зовсім» with this text and «Далі», no retry. */
   explainWrong?: string;
@@ -144,7 +153,11 @@ export type QuestionStep = Base & {
 export type SituationStep = Base & {
   kind: 'situation';
   q: string;
-  options: { label: string; good: boolean; fb: Feedback }[];
+  /** Picture between the question and the options (Figma 2 · 1.5). */
+  visual?: Art;
+  visualAlt?: string;
+  /** retry: a risky pick offers «Обрати інакше» and keeps the good answer hidden (Figma 2 · 1.6). */
+  options: { label: string; good: boolean; fb: Feedback; retry?: boolean }[];
 };
 
 /** Object picture from assets/img/obj (Figma «Illustration/Object»). */
