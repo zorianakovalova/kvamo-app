@@ -13,6 +13,7 @@ import { colors, space } from '@/theme/tokens';
 import { CalcView } from './CalcView';
 import { CushionView } from './CushionView';
 import { PricesView } from './PricesView';
+import { DepositView } from './DepositView';
 import { HabitsView, ReduceView } from './HabitsView';
 import { SortView } from './SortView';
 import { SubsView } from './SubsView';
@@ -81,6 +82,8 @@ export function LessonFlow({ lesson, module, content, short }: { lesson: Lesson;
       return <ReduceView key={index} step={step} {...props} />;
     case 'cushion':
       return <CushionView key={index} step={step} {...props} />;
+    case 'deposit':
+      return <DepositView key={index} step={step} {...props} />;
     case 'prices':
       return <PricesView key={index} step={step} {...props} />;
     case 'calc':

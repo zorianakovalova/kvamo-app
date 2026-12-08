@@ -86,6 +86,13 @@ export type Art =
   | 'v-m2-shrink'
   | 'v-m2-beat'
   | 'v-m2-nextyear'
+  | 'v-m2-two'
+  | 'v-m2-deposit'
+  | 'v-m2-compound'
+  | 'v-m2-check4'
+  | 'v-m2-coins'
+  | 'v-m2-q2y'
+  | 'v-m2-lock'
   | 'v-m2-recall'
   | 'v-m2-was'
   | 'v-m2-try'
@@ -235,6 +242,9 @@ export type PricesStep = Base & {
   resultTitle: string;
 };
 
+/** Deposit calculator (Figma 2 · 5.7–5.8): start sum from the cushion lesson, monthly top-up, rate, term. */
+export type DepositStep = Base & { kind: 'deposit'; title: string; text: string; add: number; rate: number };
+
 export type CushionStep = Base & { kind: 'cushion'; title: string; text: string; fields: { label: string; value: number }[]; resultTitle: string };
 
 /** Values the learner entered in a calculator practice. */
@@ -265,7 +275,7 @@ export type CalcStep = Base & {
   result: (s: CalcState) => { title?: string; text?: string; blocks: Block[]; cta?: string; save?: { label: string; id: string } };
 };
 
-export type Step = ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep | HabitsStep | ReduceStep | CushionStep | PricesStep;
+export type Step = ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep | HabitsStep | ReduceStep | CushionStep | PricesStep | DepositStep;
 
 export type Done = {
   title?: string;
