@@ -135,7 +135,7 @@ function QuestionView({ step, total, done, onNext, onClose }: StepProps<Question
   if (checked) {
     if (right) {
       feedback = (
-        <FeedbackPanel tone="right" title={attempt > 0 ? 'Так, з другої\nспроби!' : step.right.title} text={step.right.text}>
+        <FeedbackPanel tone="right" title={attempt > 0 ? 'Так, з другої\nспроби!' : step.right.title} text={attempt > 0 && step.again ? `${step.right.text} ${step.again}` : step.right.text}>
           <Button label="Далі" onPress={() => onNext(mistake, step.pretest)} />
         </FeedbackPanel>
       );

@@ -137,6 +137,11 @@ export type Art =
   | 'story-m3'
   | 'sit-m3-l1'
   | 'v-m3-two'
+  | 'v-m3-scale'
+  | 'v-m3-fan'
+  | 'v-m3-years'
+  | 'v-m3-term'
+  | 'v-m3-paths'
   | 'skill-m3-1'
   | 'skill-m3-2'
   | 'skill-m3-3'
@@ -192,6 +197,8 @@ export type QuestionStep = Base & {
   graded?: boolean;
   /** Entry check of the intro lesson: counted for the short-mode offer. */
   pretest?: boolean;
+  /** Added to the right-answer text on the second attempt (Figma 3 · 2.10). */
+  again?: string;
   /** Check button label (default «Перевірити»). */
   checkLabel?: string;
 };
@@ -285,8 +292,10 @@ export type CalcStep = Base & {
   totalLabel?: string;
   choice?: { label: string; items: string[]; value: number };
   /** Several chip questions; `inline` puts each as a row with small chips inside one card. */
-  choices?: { label: string; items: string[]; value: number }[];
+  choices?: { label: string; items: string[]; value: number; hint?: string }[];
   inline?: boolean;
+  /** Choices as a list of questions with dividers (Figma 3 · 2.7). */
+  questions?: boolean;
   flag?: { label: string; value: boolean };
   /** Live stat under the fields. */
   live?: (s: CalcState) => [string, string];

@@ -121,9 +121,26 @@ export function CalcView({ step, total, done, onNext, onClose }: Props) {
         </View>
       ) : null}
       {step.choice ? <ChoiceChips label={step.choice.label} items={step.choice.items} value={s.choice} onChange={(choice) => setS({ ...s, choice })} /> : null}
-      {step.choices && !step.inline
+      {step.choices && !step.inline && !step.questions
         ? step.choices.map((c, i) => <ChoiceChips key={c.label} label={c.label} items={c.items} value={s.picks[i]} onChange={(v) => setPick(i, v)} />)
         : null}
+      {step.choices && step.questions ? (
+        <View>
+          {step.choices.map((c, i, all) => (
+            <View key={c.label} style={[styles.question, i < all.length - 1 && styles.divider]}>
+              <View style={{ gap: 2, paddingHorizontal: 4 }}>
+                <Text variant="text16Medium">{c.label}</Text>
+                {c.hint ? (
+                  <Text variant="footnote" color={colors.textSecondary}>
+                    {c.hint}
+                  </Text>
+                ) : null}
+              </View>
+              <ChoiceChips items={c.items} value={s.picks[i]} onChange={(v) => setPick(i, v)} />
+            </View>
+          ))}
+        </View>
+      ) : null}
       {step.choices && step.inline ? (
         <View style={styles.card}>
           {step.choices.map((c, i, all) => (
@@ -171,6 +188,7 @@ function NumberInput({ value, onChange, label }: { value: number; onChange: (v: 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: space.lg },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 47, paddingVertical: space.sm },
+  question: { gap: 12, paddingVertical: 12 },
   divider: { borderBottomWidth: 1, borderBottomColor: 'rgba(11,16,13,0.1)' },
   input: { ...type.body, color: colors.textPrimary, textAlign: 'right', paddingVertical: 4, paddingHorizontal: 0 },
 });
