@@ -10,6 +10,7 @@ import type { Lesson, Module } from '@/data/modules';
 import { dayKey, useProgress, type Stars } from '@/store/progress';
 import { colors, radius, space } from '@/theme/tokens';
 import { useAfterLesson } from './LessonFlow';
+import { JarCard, JarIntro, JarResult, JarTitle, MonthChips } from './SimJar';
 import { ArtImage, DataTable, DoneHeader, FeedbackPanel, Header, LessonChip, LessonFrame, Message, Option, Stats } from './LessonUI';
 
 const txt = (t: SimText, s: SimState) => (typeof t === 'function' ? t(s) : t);
@@ -38,14 +39,21 @@ export function MonthSimFlow({ lesson, module, sim, art }: { lesson: Lesson; mod
     return (
       <LessonFrame onClose={close} footer={<Button label="Почати" onPress={() => setPhase('play')} />}>
         <ArtImage art={art} />
-        <Header chips={sim.chips} title={sim.title} display sub={sim.text} />
+        {sim.jar ? (
+          <>
+            <JarTitle title={sim.title} text={sim.text} />
+            <JarIntro saving={sim.jar.saving} months={sim.steps.length} />
+          </>
+        ) : (
+          <Header chips={sim.chips} title={sim.title} display sub={sim.text} />
+        )}
         {sim.sub ? (
           <Text variant="footnote" color={colors.textSecondary} style={{ paddingHorizontal: 4, marginTop: -space.sm }}>
             {sim.sub}
           </Text>
         ) : null}
-        <DataTable rows={sim.intro} />
-        {sim.noteStyle === 'note' ? (
+        {sim.jar ? null : <DataTable rows={sim.intro} />}
+        {sim.jar ? null : sim.noteStyle === 'note' ? (
           <Text variant="footnote" color={colors.textSecondary} style={{ paddingHorizontal: 4 }}>
             {sim.note}
           </Text>
@@ -70,10 +78,19 @@ export function MonthSimFlow({ lesson, module, sim, art }: { lesson: Lesson; mod
           </>
         }
       >
-        <DoneHeader title={r.title} stars={Math.max(1, 3 - risky)} streak={meta.streak} />
-        <Stats items={r.stats} />
-        <DataTable rows={r.rows} />
-        <Callout text={r.callout} tone="example" />
+        {sim.jar ? (
+          <>
+            <DoneHeader stars={Math.max(1, 3 - risky)} streak={meta.streak} />
+            <JarResult cushion={st.cushion} debt={st.debt} goal={sim.jar.goal} />
+          </>
+        ) : (
+          <>
+            <DoneHeader title={r.title} stars={Math.max(1, 3 - risky)} streak={meta.streak} />
+            <Stats items={r.stats} />
+            <DataTable rows={r.rows} />
+            <Callout text={r.callout} tone="example" />
+          </>
+        )}
       </LessonFrame>
     );
   }
@@ -104,7 +121,7 @@ export function MonthSimFlow({ lesson, module, sim, art }: { lesson: Lesson; mod
       onClose={close}
       feedback={
         o ? (
-          <FeedbackPanel tone={o.good ? 'right' : 'risk'} title={o.fb.title} text={o.fb.text}>
+          <FeedbackPanel tone={o.good ? 'right' : 'risk'} title={o.fb.title} text={o.fbText ? o.fbText(sim.apply(st, o, index)) : o.fb.text}>
             {o.good ? (
               <Button label={last ? 'До результату' : sim.next} onPress={apply} />
             ) : (
@@ -117,49 +134,58 @@ export function MonthSimFlow({ lesson, module, sim, art }: { lesson: Lesson; mod
         ) : null
       }
     >
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }}>
-        {sim.steps.map((m, i) =>
-          i === index ? (
-            <View key={m.label} style={styles.current}>
-              <Text variant="subheadline" color={colors.textInverse}>
-                {m.label}
-              </Text>
-            </View>
-          ) : (
-            <View key={m.label} style={{ opacity: i < index ? 1 : 0.5 }}>
-              <LessonChip label={m.label} />
-            </View>
-          ),
-        )}
-      </ScrollView>
-      <View style={styles.card}>
-        <Text variant="footnote" color={colors.textSecondary}>
-          {card.label}
-        </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.sm, marginTop: 2 }}>
-          <Text variant="title3">{card.value}</Text>
-          {card.aside ? (
-            <Text variant="caption" color={colors.textSecondary} style={{ flexShrink: 1, textAlign: 'right' }}>
-              {card.aside}
-            </Text>
-          ) : null}
-        </View>
-        {card.progress != null ? (
-          <View style={styles.track}>
-            <View style={[styles.fill, { width: `${Math.min(100, card.progress * 100)}%` }]} />
-          </View>
-        ) : null}
-        {typeof card.foot === 'string' ? (
-          <Text variant="caption" color={colors.textSecondary} style={{ marginTop: 2 }}>
-            {card.foot}
+      {sim.jar ? (
+        <>
+          <MonthChips labels={sim.steps.map((m) => m.label)} index={index} />
+          <JarCard cushion={st.cushion} debt={o && !o.good ? sim.apply(st, o, index).debt : st.debt} goal={sim.jar.goal} step={sim.jar.step} />
+        </>
+      ) : (
+        <>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }}>
+          {sim.steps.map((m, i) =>
+            i === index ? (
+              <View key={m.label} style={styles.current}>
+                <Text variant="subheadline" color={colors.textInverse}>
+                  {m.label}
+                </Text>
+              </View>
+            ) : (
+              <View key={m.label} style={{ opacity: i < index ? 1 : 0.5 }}>
+                <LessonChip label={m.label} />
+              </View>
+            ),
+          )}
+        </ScrollView>
+        <View style={styles.card}>
+          <Text variant="footnote" color={colors.textSecondary}>
+            {card.label}
           </Text>
-        ) : (
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: space.sm }}>
-            <Text variant="body">{card.foot[0]}</Text>
-            <Text variant="body">{card.foot[1]}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.sm, marginTop: 2 }}>
+            <Text variant="title3">{card.value}</Text>
+            {card.aside ? (
+              <Text variant="caption" color={colors.textSecondary} style={{ flexShrink: 1, textAlign: 'right' }}>
+                {card.aside}
+              </Text>
+            ) : null}
           </View>
-        )}
-      </View>
+          {card.progress != null ? (
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${Math.min(100, card.progress * 100)}%` }]} />
+            </View>
+          ) : null}
+          {typeof card.foot === 'string' ? (
+            <Text variant="caption" color={colors.textSecondary} style={{ marginTop: 2 }}>
+              {card.foot}
+            </Text>
+          ) : (
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: space.sm }}>
+              <Text variant="body">{card.foot[0]}</Text>
+              <Text variant="body">{card.foot[1]}</Text>
+            </View>
+          )}
+        </View>
+        </>
+      )}
       <Header title={txt(step.text, st)} />
       <View style={{ gap: space.sm }} accessibilityRole="radiogroup">
         {step.options.map((opt, i) => (

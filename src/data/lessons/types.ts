@@ -358,6 +358,8 @@ export type MonthOption = {
   habit?: boolean;
   /** Module 3: id of the decision, read by the simulation's apply(). */
   act?: string;
+  /** Feedback text built from the state after this decision (Figma 2 · S.4: «У подушці лишилося …»). */
+  fbText?: (after: SimState) => string;
   /** Risky option that has to be changed: no "Залишити так". */
   retry?: boolean;
 };
@@ -365,6 +367,8 @@ export type MonthOption = {
 /** Month-by-month practice (Module 2 "Непередбачені витрати", Module 3 "Перші 1 000 грн"). */
 export type MonthSim = {
   title: string;
+  /** Figma 2 · S: jar card with a debts tile, month chips and tile summary instead of tables. */
+  jar?: { goal: number; step: number; saving: number };
   /** Chips above the intro title. */
   chips?: string[];
   text: string;
