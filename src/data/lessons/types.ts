@@ -67,6 +67,12 @@ export type Art =
   | 'sit-m1-l5'
   | 'sit-m1-l6'
   | 'sim1-intro'
+  | 'sim1-budget'
+  | 'sim1-mon'
+  | 'sim1-tue'
+  | 'sim1-wed'
+  | 'sim1-thu'
+  | 'sim1-fri'
   | 'test1-intro'
   | 'story-m2'
   | 'cushion'
@@ -223,6 +229,9 @@ export type LessonContent = { steps: Step[]; done: Done };
 
 export type SimDay = {
   day: string;
+  /** Scene above the question (Figma «Сцена»). */
+  scene: Art;
+  sceneAlt: string;
   text: string;
   options: { label: string; cost?: number; from?: 'wants' | 'bank'; risk?: Feedback; amount?: string }[];
 };

@@ -27,7 +27,9 @@ export type IconName =
   | 'compass'
   | 'bookmark'
   | 'bookmarkOutline'
-  | 'plus';
+  | 'plus'
+  | 'shield'
+  | 'wallet';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
@@ -94,6 +96,18 @@ export function Icon({ name, size = 24, color = colors.textPrimary, strokeWidth 
       {name === 'bell' && <Path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" {...p} />}
       {name === 'play' && <Path d="M7 4.5v15l12-7.5z" {...p} />}
       {name === 'close' && <Path d="M6 6l12 12M18 6 6 18" {...p} />}
+      {name === 'shield' && (
+        <>
+          <Path d="M12 21s7-3.5 7-9V5.5L12 3 5 5.5V12c0 5.5 7 9 7 9z" {...p} />
+          <Path d="m9.5 12 1.8 1.8 3.2-3.3" {...p} />
+        </>
+      )}
+      {name === 'wallet' && (
+        <>
+          <Path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a1 1 0 0 1 1 1v2M4 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7.5z" {...p} />
+          <Path d="M20 11.5h-3a1.5 1.5 0 0 0 0 3h3" {...p} />
+        </>
+      )}
       {name === 'plus' && <Path d="M12 4v16M4 12h16" {...p} />}
       {name === 'check' && <Path d="M20 6 9 17l-5-5" {...p} />}
       {name === 'chevronLeft' && <Path d="m15 18-6-6 6-6" {...p} />}

@@ -543,14 +543,16 @@ const RATING = [
 ];
 
 /** Top of a finished lesson (Figma «Заняття пройдено»): star rating and title. */
-export function DoneHeader({ title, stars, sub }: { title: string; stars?: number; streak?: boolean; sub?: string }) {
+export function DoneHeader({ title, stars, sub }: { title?: string; stars?: number; streak?: boolean; sub?: string }) {
   const n = Math.max(0, Math.min(3, stars ?? 3));
   return (
     <View style={{ alignItems: 'center', gap: space.sm }}>
       <Image source={RATING[n]} style={{ width: 225, height: 97, marginVertical: space.sm }} contentFit="contain" accessibilityLabel={`${n} з 3 зірок`} />
-      <Text variant="title1" accessibilityRole="header" style={{ textAlign: 'center' }}>
-        {title}
-      </Text>
+      {title ? (
+        <Text variant="title1" accessibilityRole="header" style={{ textAlign: 'center' }}>
+          {title}
+        </Text>
+      ) : null}
       {sub ? (
         <Text variant="subheadline" color={colors.textSecondary} style={{ textAlign: 'center' }}>
           {sub}
