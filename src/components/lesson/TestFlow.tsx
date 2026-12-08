@@ -38,6 +38,8 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
   const [leaving, setLeaving] = useState(false);
   const [previous, setPrevious] = useState<number | null>(null);
   const copy = test.copy;
+  /** Figma screens of Modules 1–2 (facts intro, badge screen, score card); Module 3 keeps its own copy screens. */
+  const fresh = !copy || !!test.topics;
   const questions = test.attempts[attempt % test.attempts.length];
   const total = questions.length;
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -51,7 +53,7 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
     setPhase({ name: 'question', index: 0, picked: [], checked: false });
   };
 
-  if (phase.name === 'intro' && copy) {
+  if (phase.name === 'intro' && copy && !fresh) {
     const topics = [...questions.reduce((m, q) => m.set(q.topic, (m.get(q.topic) ?? 0) + 1), new Map<string, number>())];
     return (
       <LessonFrame onClose={close} footer={<Button label={attempt > 0 ? `Почати спробу ${attempt + 1}` : 'Почати тест'} onPress={start} />}>
@@ -82,7 +84,7 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
 
   if (phase.name === 'intro') {
     return (
-      <LessonFrame onClose={close} footer={<Button label="Почати тест" onPress={start} />}>
+      <LessonFrame onClose={close} footer={<Button label={attempt > 0 && test.retryText ? `Почати спробу ${attempt + 1}` : 'Почати тест'} onPress={start} />}>
         <ArtImage art={test.art ?? 'test1-intro'} />
         {attempt > 0 ? (
           <View style={{ flexDirection: 'row' }}>
@@ -91,11 +93,11 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
         ) : null}
         <Header title="Підсумковий тест" display />
         <Text variant="text16" color={colors.textSecondary}>
-          {attempt > 0 ? 'Питання інші, тема та сама. Ти вже знаєш, на що звернути увагу.' : `${total} питань з усіх занять модуля. Можна пройти ще раз.`}
+          {attempt > 0 ? (test.retryText ?? 'Питання інші, тема та сама. Ти вже знаєш, на що звернути увагу.') : `${total} питань з усіх занять модуля. Можна пройти ще раз.`}
         </Text>
         <View style={{ flexDirection: 'row', gap: space.sm }}>
           <Fact icon="book" color="#4573bf" bg="#d2e4fa" value={String(total)} label={plural(total, 'питання', 'питання', 'питань')} />
-          <Fact icon="clock" color="#306b33" bg="#c6eb7a" value={`≈ ${test.minutes} хв`} label="на проходження" />
+          <Fact icon="clock" color="#306b33" bg="#c6eb7a" value={`≈ ${test.minutes} хв`} label={test.minutesLabel ?? 'на проходження'} />
           <Fact icon="trophy" color="#309457" bg="#e4f6ec" value={`${test.pass} з ${total}`} label="щоб скласти" />
         </View>
         {test.topics ? (
@@ -148,7 +150,7 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
             phase.checked ? (
               <FeedbackPanel tone={right ? 'right' : 'wrong'} title={right ? 'Правильно!' : 'Не зовсім'} text={right ? q.explain : (q.wrongExplain ?? q.explain)}>
                 <Button label={copy ? (phase.index === total - 1 ? 'До результату' : 'Наступне питання') : 'Далі'} onPress={next} />
-                {!right ? <Button label={`Повторити заняття «${q.topic}»`} variant="link" onPress={() => openLesson(q.lesson)} /> : null}
+                {!right ? <Button label={`Повторити заняття «${lessonName(q)}»`} variant="link" onPress={() => openLesson(q.lesson)} /> : null}
               </FeedbackPanel>
             ) : null
           }
@@ -187,6 +189,7 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
   }
 
   if (phase.name === 'review' && copy) {
+    // Module 2 and 3 copy: one mistake at a time, opened from the result table.
     const { q, i } = mistakes[phase.index];
     const picked = answers[i];
     return (
@@ -194,7 +197,7 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
         onClose={() => setPhase({ name: 'result' })}
         footer={
           <>
-            <Button label={`Повторити заняття «${q.topic}»`} onPress={() => openLesson(q.lesson)} />
+            <Button label={`Повторити заняття «${lessonName(q)}»`} onPress={() => openLesson(q.lesson)} />
             <Button label="Назад до результату" variant="link" onPress={() => setPhase({ name: 'result' })} />
           </>
         }
@@ -242,7 +245,7 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
     );
   }
 
-  if (phase.name === 'badge' && !copy) {
+  if (phase.name === 'badge' && fresh) {
     const badge = BADGES.find((b) => b.module?.id === module.id);
     const lessons = module.lessons.filter((x) => x.kind === 'lesson');
     const next = MODULES[module.number];
@@ -252,7 +255,7 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
         onClose={home}
         footer={
           <>
-            <Button label={next ? `До модуля ${next.number}` : 'На головну'} onPress={home} />
+            <Button label={copy?.nextCta ?? (next ? `До модуля ${next.number}` : 'На головну')} onPress={home} />
             {next ? <Button label="На головну" variant="link" onPress={home} /> : null}
           </>
         }
@@ -283,7 +286,7 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
             accessibilityLabel={`Модуль ${next.number}: ${test.nextTitle ?? next.title}`}
             style={({ pressed }) => [styles.next, pressed && { opacity: 0.85 }]}
           >
-            <Image source={NEXT_JAR} style={{ width: 56, height: 56, borderRadius: 12 }} />
+            <Image source={NEXT_PIC[module.id] ?? NEXT_JAR} style={{ width: 56, height: 56, borderRadius: 12 }} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="text14" color={colors.textSecondary}>
                 Модуль {next.number}
@@ -346,7 +349,7 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
     setPhase({ name: 'intro' });
   };
 
-  if (passed && copy) {
+  if (passed && copy && !fresh) {
     return (
       <LessonFrame
         onClose={() => setPhase({ name: 'badge' })}
@@ -370,7 +373,7 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
     );
   }
 
-  if (!passed && copy) {
+  if (!passed && copy && !fresh) {
     return (
       <LessonFrame
         onClose={after.leave}
@@ -406,14 +409,25 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
         onClose={() => setPhase({ name: 'badge' })}
         footer={
           <>
-            <Button label="Отримати бейдж" onPress={() => setPhase({ name: 'badge' })} />
-            {mistakes.length ? <Button label="Розібрати помилки" variant="secondary" onPress={() => setPhase({ name: 'review', index: 0 })} /> : null}
+            <Button label={copy ? 'До бейджа' : 'Отримати бейдж'} onPress={() => setPhase({ name: 'badge' })} />
+            {copy ? (
+              <Button label="Пройти ще раз з новими питаннями" variant="secondary" onPress={again} />
+            ) : mistakes.length ? (
+              <Button label="Розібрати помилки" variant="secondary" onPress={() => setPhase({ name: 'review', index: 0 })} />
+            ) : null}
           </>
         }
       >
         <DoneHeader title="Тест складено" stars={rating(score, total)} sub={`${score} з ${total} правильних`} />
         <Callout text={`Модуль ${module.number} пройдено. Бейдж уже в профілі.`} />
-        {mistakes.length ? <DataTable title="Помилки" large rows={mistakes.map(({ q, i }) => [`${i + 1}. ${q.short}`, q.topic])} /> : null}
+        {mistakes.length ? (
+          <DataTable
+            title="Помилки"
+            large
+            rows={mistakes.map(({ q, i }) => [`${i + 1}. ${q.short}`, q.topic])}
+            onRowPress={copy ? (k) => setPhase({ name: 'review', index: k }) : undefined}
+          />
+        ) : null}
       </LessonFrame>
     );
   }
@@ -423,17 +437,26 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
       onClose={after.leave}
       footer={
         <>
-          {mistakes.length ? <Button label="Повторити помилки" onPress={() => setPhase({ name: 'review', index: 0 })} /> : null}
-          <Button
-            label="Пройти тест ще раз"
-            variant="secondary"
-            onPress={() => {
-              setAttempt(attempt + 1);
-              setAnswers([]);
-              setPhase({ name: 'intro' });
-            }}
-          />
-          <Button label="Завершити на сьогодні" variant="link" onPress={after.leave} />
+          {copy ? (
+            <>
+              <Button label="Пройти ще раз" onPress={again} />
+              <Button label="Спершу повторити заняття" variant="secondary" onPress={() => openLesson(mistakes[0].q.lesson)} />
+            </>
+          ) : (
+            <>
+              {mistakes.length ? <Button label="Повторити помилки" onPress={() => setPhase({ name: 'review', index: 0 })} /> : null}
+              <Button
+                label="Пройти тест ще раз"
+                variant="secondary"
+                onPress={() => {
+                  setAttempt(attempt + 1);
+                  setAnswers([]);
+                  setPhase({ name: 'intro' });
+                }}
+              />
+              <Button label="Завершити на сьогодні" variant="link" onPress={after.leave} />
+            </>
+          )}
         </>
       }
     >
@@ -473,10 +496,12 @@ const rating = (score: number, total: number): Stars => (score >= total - 2 ? 3 
 const BLEED: Partial<Record<Art, ImageStyle>> = {
   't1-contract': { marginTop: -2, marginBottom: -26 },
   't1-cashback': { marginTop: -12 },
+  't2-rate': { marginBottom: -8 },
 };
 
 const RATING_OFF = require('../../../assets/img/rating/r0.png');
 const NEXT_JAR = require('../../../assets/img/lesson/t1-next-jar.png');
+const NEXT_PIC: Record<string, number> = { m2: require('../../../assets/img/lesson/t2-next.png') };
 
 /** Lesson rows of «Варто повторити» (Figma T.17). */
 const REPEAT: Record<string, { title: string; icon: IconName; bg: string }> = {
@@ -485,7 +510,16 @@ const REPEAT: Record<string, { title: string; icon: IconName; bg: string }> = {
   m1l4: { title: 'Правило 50/30/20', icon: 'book', bg: '#d8f28a' },
   m1l5: { title: 'Облік витрат', icon: 'clock', bg: '#f1f6fd' },
   m1l6: { title: 'Пастки витрат', icon: 'shield', bg: '#fdf3ef' },
+  m2l2: { title: 'Спочатку заплати собі', icon: 'wallet', bg: '#e4f6ec' },
+  m2l3: { title: 'Фінансова подушка', icon: 'wallet', bg: '#d2e4fa' },
+  m2l4: { title: 'Інфляція', icon: 'book', bg: '#d8f28a' },
+  m2l5: { title: 'Депозит і складний відсоток', icon: 'trend', bg: '#e4f6ec' },
+  m2l6: { title: 'Ціль накопичення', icon: 'flag', bg: '#f1f6fd' },
+  m2l7: { title: 'Непередбачені витрати', icon: 'shield', bg: '#fdf3ef' },
 };
+
+/** Lesson name for «Повторити заняття «…»» (Module 2 Figma names the lesson, not the short topic). */
+const lessonName = (q: TestQuestion) => (q.lesson.startsWith('m2') ? (REPEAT[q.lesson]?.title ?? q.topic) : q.topic);
 
 function repeatRows(qs: TestQuestion[]) {
   const counts = new Map<string, number>();

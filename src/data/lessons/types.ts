@@ -98,6 +98,12 @@ export type Art =
   | 'v-m2-split'
   | 'v-m2-tricks'
   | 'v-m2-order'
+  | 't2-badge'
+  | 't2-cushion'
+  | 't2-home'
+  | 't2-rate'
+  | 't2-goal'
+  | 't2-sms'
   | 'v-m2-recall'
   | 'v-m2-was'
   | 'v-m2-try'
@@ -414,6 +420,10 @@ export type Test = {
   art?: Art;
   /** «Що перевіримо» chips on the intro (Figma T.1). */
   topics?: string[];
+  /** Caption of the minutes fact («на тест» in Module 2). */
+  minutesLabel?: string;
+  /** Lead of the second attempt intro (Figma 2 · T.18). */
+  retryText?: string;
   /** Badge with confetti on the badge screen (Figma T.16). */
   badgeArt?: Art;
   /** Next module name on the badge screen card. */
