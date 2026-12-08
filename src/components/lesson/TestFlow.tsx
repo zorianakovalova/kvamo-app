@@ -93,7 +93,7 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
         ) : null}
         <Header title="Підсумковий тест" display />
         <Text variant="text16" color={colors.textSecondary}>
-          {attempt > 0 ? (test.retryText ?? 'Питання інші, тема та сама. Ти вже знаєш, на що звернути увагу.') : `${total} питань з усіх занять модуля. Можна пройти ще раз.`}
+          {attempt > 0 ? (test.retryText ?? 'Питання інші, тема та сама. Ти вже знаєш, на що звернути увагу.') : (copy?.introText ?? `${total} питань з усіх занять модуля. Можна пройти ще раз.`)}
         </Text>
         <View style={{ flexDirection: 'row', gap: space.sm }}>
           <Fact icon="book" color="#4573bf" bg="#d2e4fa" value={String(total)} label={plural(total, 'питання', 'питання', 'питань')} />
@@ -256,7 +256,11 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
         footer={
           <>
             <Button label={copy?.nextCta ?? (next ? `До модуля ${next.number}` : 'На головну')} onPress={home} />
-            {next ? <Button label="На головну" variant="link" onPress={home} /> : null}
+            {next ? (
+              <Button label="На головну" variant="link" onPress={home} />
+            ) : copy?.badgeLink ? (
+              <Button label={copy.badgeLink.label} variant="link" onPress={() => router.push(copy.badgeLink!.href)} />
+            ) : null}
           </>
         }
       >
@@ -516,6 +520,13 @@ const REPEAT: Record<string, { title: string; icon: IconName; bg: string }> = {
   m2l5: { title: 'Депозит і складний відсоток', icon: 'trend', bg: '#e4f6ec' },
   m2l6: { title: 'Ціль накопичення', icon: 'flag', bg: '#f1f6fd' },
   m2l7: { title: 'Непередбачені витрати', icon: 'shield', bg: '#fdf3ef' },
+  m3l1: { title: 'Інвестування і заощадження', icon: 'compass', bg: '#e4f6ec' },
+  m3l2: { title: 'Ризик і дохідність', icon: 'wallet', bg: '#d2e4fa' },
+  m3l3: { title: 'Диверсифікація', icon: 'compass', bg: '#e4f6ec' },
+  m3l4: { title: 'ОВДП', icon: 'shield', bg: '#f1f6fd' },
+  m3l5: { title: 'Акції та фонди', icon: 'book', bg: '#d8f28a' },
+  m3l6: { title: 'Шахраї', icon: 'shield', bg: '#fdf3ef' },
+  m3l7: { title: 'Перші 1 000 грн', icon: 'trend', bg: '#e4f6ec' },
 };
 
 /** Lesson name for «Повторити заняття «…»» (Module 2 Figma names the lesson, not the short topic). */

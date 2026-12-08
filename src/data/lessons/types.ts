@@ -181,6 +181,9 @@ export type Art =
   | 'sim3-intro'
   | 'sim3-tg'
   | 'test3-intro'
+  | 't3-badge'
+  | 't3-rate'
+  | 't3-tg'
   | 'stocks';
 
 type Base = {
