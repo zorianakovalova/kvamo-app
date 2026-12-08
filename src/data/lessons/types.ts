@@ -16,7 +16,7 @@ export type Block =
   | { t: 'message'; text: string }
   /** White card with plain text (Figma 3.4 «Note»). */
   | { t: 'card'; text: string }
-  | { t: 'list'; items: [string, string][]; /** Object pictures instead of numbers (Figma 2 · 1.2). */ pics?: Art[] }
+  | { t: 'list'; items: [string, string][]; /** Object pictures instead of numbers (Figma 2 · 1.2). */ pics?: Art[]; /** Picture widths in pt (default 64). */ picW?: number[] }
   | { t: 'steps'; title?: string; items: [string, string][] }
   | { t: 'split'; items: { label: string; value: string; share: number }[] }
   /** Proportion chips over a split card for one income (Figma 4.5). */
@@ -136,6 +136,11 @@ export type Art =
   | 'test2-intro'
   | 'story-m3'
   | 'sit-m3-l1'
+  | 'v-m3-two'
+  | 'skill-m3-1'
+  | 'skill-m3-2'
+  | 'skill-m3-3'
+  | 'skill-m3-4'
   | 'sit-m3-l2'
   | 'sit-m3-l3'
   | 'ovdp-simple'
@@ -187,6 +192,8 @@ export type QuestionStep = Base & {
   graded?: boolean;
   /** Entry check of the intro lesson: counted for the short-mode offer. */
   pretest?: boolean;
+  /** Check button label (default «Перевірити»). */
+  checkLabel?: string;
 };
 
 export type SituationStep = Base & {

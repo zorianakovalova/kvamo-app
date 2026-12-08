@@ -173,7 +173,7 @@ function QuestionView({ step, total, done, onNext, onClose }: StepProps<Question
       total={total}
       done={done}
       onClose={onClose}
-      footer={<Button label="Перевірити" disabled={picked === null} onPress={() => setChecked(true)} />}
+      footer={<Button label={step.checkLabel ?? 'Перевірити'} disabled={picked === null} onPress={() => setChecked(true)} />}
       feedback={feedback}
     >
       <Header chips={step.chips} count={step.count} />

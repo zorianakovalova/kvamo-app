@@ -20,7 +20,7 @@ export const monthSim = (id: string) => MONTH_SIMS[id];
 
 /** Illustrations exported from Figma at 3x; ratio is width / height. */
 export const ART: Record<Art, { src: number; ratio: number }> = {
-  'story-m1': { src: require('../../../assets/img/lesson/story-m1.png'), ratio: 361 / 164 },
+  'story-m1': { src: require('../../../assets/img/lesson/story-m1.png'), ratio: 1083 / 492 },
   'pretest-salary': { src: require('../../../assets/img/lesson/pretest-salary.png'), ratio: 361 / 96 },
   'v-contract': { src: require('../../../assets/img/lesson/v-contract.png'), ratio: 361 / 363 },
   'v-salary-split': { src: require('../../../assets/img/lesson/v-salary-split.png'), ratio: 361 / 321 },
@@ -123,7 +123,12 @@ export const ART: Record<Art, { src: number; ratio: number }> = {
   'sim2-intro': { src: require('../../../assets/img/lesson/sim2-intro.png'), ratio: 361 / 140 },
   'test2-intro': { src: require('../../../assets/img/lesson/test2-intro.png'), ratio: 361 / 160 },
   'story-m3': { src: require('../../../assets/img/lesson/story-m3.png'), ratio: 361 / 164 },
-  'sit-m3-l1': { src: require('../../../assets/img/lesson/sit-m3-l1.png'), ratio: 361 / 96 },
+  'sit-m3-l1': { src: require('../../../assets/img/lesson/sit-m3-l1.png'), ratio: 1083 / 270 },
+  'v-m3-two': { src: require('../../../assets/img/lesson/v-m3-two.png'), ratio: 1083 / 1173 },
+  'skill-m3-1': { src: require('../../../assets/img/lesson/skill-m3-1.png'), ratio: 1 },
+  'skill-m3-2': { src: require('../../../assets/img/lesson/skill-m3-2.png'), ratio: 1 },
+  'skill-m3-3': { src: require('../../../assets/img/lesson/skill-m3-3.png'), ratio: 138 / 162 },
+  'skill-m3-4': { src: require('../../../assets/img/lesson/skill-m3-4.png'), ratio: 132 / 138 },
   'sit-m3-l2': { src: require('../../../assets/img/lesson/sit-m3-l2.png'), ratio: 361 / 96 },
   'sit-m3-l3': { src: require('../../../assets/img/lesson/sit-m3-l3.png'), ratio: 361 / 96 },
   'sit-m3-l4': { src: require('../../../assets/img/lesson/sit-m3-l4.png'), ratio: 361 / 96 },

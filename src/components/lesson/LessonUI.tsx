@@ -178,7 +178,7 @@ function BlockView({ block: b }: { block: Block }) {
           <View style={[styles.card, { paddingVertical: 4 }]}>
             {b.items.map(([title, text], i) => (
               <View key={title} style={[styles.picItem, i < b.items.length - 1 && styles.divider]}>
-                <Image source={ART[pics[i]].src} style={{ width: 64, height: 64, borderRadius: 16 }} />
+                <Image source={ART[pics[i]].src} style={b.picW ? { width: b.picW[i], aspectRatio: ART[pics[i]].ratio } : { width: 64, height: 64, borderRadius: 16 }} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text variant="text16Medium">{title}</Text>
                   <Text variant="text14" color={colors.textSecondary}>
