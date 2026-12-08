@@ -5,7 +5,7 @@ export type Feedback = { title: string; text: string };
 export type Block =
   | { t: 'text'; text: string }
   /** Figma-exported visual (contract, receipt, chart) with its text as the accessibility label. */
-  | { t: 'art'; art: Art; alt: string }
+  | { t: 'art'; art: Art; alt: string; /** Pixels the picture overhangs its Figma frame at the top. */ bleed?: number }
   /** Heading placed between blocks (when cards come before the title). */
   | { t: 'title'; text: string }
   | { t: 'note'; text: string }
@@ -76,6 +76,17 @@ export type Art =
   | 'test1-intro'
   | 't1-contract'
   | 'pre-m2-cushion'
+  | 'v-m2-recall'
+  | 'v-m2-was'
+  | 'v-m2-try'
+  | 'v-m2-first'
+  | 'v-m2-push'
+  | 'v-m2-months'
+  | 'v-m2-jar'
+  | 'v-m2-steps'
+  | 'v-m2-year'
+  | 'v-m2-month'
+  | 'v-m2-percents'
   | 'v-m2-bonus'
   | 'skill-m2-1'
   | 'skill-m2-2'
@@ -195,6 +206,15 @@ export type SubsStep = Base & {
   note: string;
 };
 
+/** A monthly habit in «Знайди 5%» (Figma 2 · 2.7, 2.8). */
+export type Habit = { label: string; price: number; times: number; pic: 'coffee' | 'delivery' | 'snacks' | 'taxi' | 'subscription' };
+
+/** Pick the habits you pay for every month (Figma 2 · 2.7). */
+export type HabitsStep = Base & { kind: 'habits'; title: string; items: Habit[]; totalLabel: string };
+
+/** Choose for each picked habit: keep, less or drop; the jar fills (Figma 2 · 2.8). */
+export type ReduceStep = Base & { kind: 'reduce'; title: string; text: string; items: Habit[] };
+
 /** Values the learner entered in a calculator practice. */
 export type CalcState = { values: number[]; to: number[]; text: string; on: boolean[]; choice: number; flag: boolean; picks: number[] };
 
@@ -223,7 +243,7 @@ export type CalcStep = Base & {
   result: (s: CalcState) => { title?: string; text?: string; blocks: Block[]; cta?: string; save?: { label: string; id: string } };
 };
 
-export type Step = ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep;
+export type Step = ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep | HabitsStep | ReduceStep;
 
 export type Done = {
   title?: string;

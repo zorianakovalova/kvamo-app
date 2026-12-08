@@ -4,7 +4,9 @@
  */
 export const memo = {
   /** Monthly amount found in "Знайди свої 5%". */
-  saving: 1150,
+  saving: 849,
+  /** Habits picked in «Що з цього ти купуєш щомісяця?» (indexes). */
+  habits: [0, 1, 4],
   /** Mandatory monthly spending from "Твоя подушка". */
   monthly: 8200,
   /** Cushion size from "Твоя подушка". */
