@@ -12,6 +12,7 @@ import { dayKey, useProgress, type Stars as StarCount } from '@/store/progress';
 import { colors, space } from '@/theme/tokens';
 import { CalcView } from './CalcView';
 import { CushionView } from './CushionView';
+import { BasketView } from './BasketView';
 import { PricesView } from './PricesView';
 import { GoalView } from './GoalView';
 import { DepositView } from './DepositView';
@@ -87,6 +88,8 @@ export function LessonFlow({ lesson, module, content, short }: { lesson: Lesson;
       return <DepositView key={index} step={step} {...props} />;
     case 'goal':
       return <GoalView key={index} step={step} {...props} />;
+    case 'basket':
+      return <BasketView key={index} step={step} {...props} onNext={() => next()} />;
     case 'prices':
       return <PricesView key={index} step={step} {...props} />;
     case 'calc':

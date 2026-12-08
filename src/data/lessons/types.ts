@@ -3,7 +3,7 @@
 export type Feedback = { title: string; text: string };
 
 export type Block =
-  | { t: 'text'; text: string }
+  | { t: 'text'; text: string; /** SF 14/20 instead of 16/24. */ small?: boolean }
   /** Figma-exported visual (contract, receipt, chart) with its text as the accessibility label. */
   | { t: 'art'; art: Art; alt: string; /** Pixels the picture overhangs its Figma frame at the top. */ bleed?: number }
   /** Heading placed between blocks (when cards come before the title). */
@@ -142,6 +142,11 @@ export type Art =
   | 'v-m3-years'
   | 'v-m3-term'
   | 'v-m3-paths'
+  | 'v-m3-eggs'
+  | 'v-m3-ways'
+  | 'v-m3-fund'
+  | 'v-m3-goals'
+  | 'v-m3-one-four'
   | 'skill-m3-1'
   | 'skill-m3-2'
   | 'skill-m3-3'
@@ -305,7 +310,20 @@ export type CalcStep = Base & {
   result: (s: CalcState) => { title?: string; text?: string; blocks: Block[]; cta?: string; save?: { label: string; id: string } };
 };
 
-export type Step = ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep | HabitsStep | ReduceStep | CushionStep | PricesStep | DepositStep | GoalStep;
+/** «Розподіли 10 000 грн» (Figma 3 · 3.7–3.8): steppers per instrument, then what a market fall does to the basket. */
+export type BasketStep = Base & {
+  kind: 'basket';
+  title: string;
+  text: string;
+  items: { label: string; value: number; fall: number }[];
+  cta: string;
+  resultTitle: string;
+  resultText: string;
+  /** Text under the result card, from the basket total and the one-stock share. */
+  callout: (total: number) => string;
+};
+
+export type Step = BasketStep | ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep | HabitsStep | ReduceStep | CushionStep | PricesStep | DepositStep | GoalStep;
 
 export type Done = {
   title?: string;

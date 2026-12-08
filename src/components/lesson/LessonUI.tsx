@@ -134,7 +134,7 @@ function BlockView({ block: b }: { block: Block }) {
       return <ArtImage art={b.art} alt={b.alt} style={b.bleed ? { marginTop: -b.bleed } : undefined} />;
     case 'text':
       return (
-        <Text variant="text16" color={colors.textSecondary} style={{ paddingHorizontal: 4 }}>
+        <Text variant={b.small ? 'text14' : 'text16'} color={colors.textSecondary} style={{ paddingHorizontal: 4 }}>
           {b.text}
         </Text>
       );
