@@ -147,6 +147,11 @@ export type Art =
   | 'v-m3-fund'
   | 'v-m3-goals'
   | 'v-m3-one-four'
+  | 'v-m3-loan'
+  | 'v-m3-ovdp-steps'
+  | 'v-m3-notes'
+  | 'v-m3-buy'
+  | 'v-m3-payouts'
   | 'skill-m3-1'
   | 'skill-m3-2'
   | 'skill-m3-3'
@@ -323,7 +328,7 @@ export type BasketStep = Base & {
   callout: (total: number) => string;
 };
 
-export type Step = BasketStep | ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep | HabitsStep | ReduceStep | CushionStep | PricesStep | DepositStep | GoalStep;
+export type Step = OvdpStep | BasketStep | ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep | HabitsStep | ReduceStep | CushionStep | PricesStep | DepositStep | GoalStep;
 
 export type Done = {
   title?: string;
@@ -462,4 +467,16 @@ export type Test = {
   badgeArt?: Art;
   /** Next module name on the badge screen card. */
   nextTitle?: string;
+};
+
+/** «Що вигідніше для твоєї суми?» (Figma 3 · 4.7–4.8): bank picker with preset rates, sum, term; then deposit vs OVDP. */
+export type OvdpStep = Base & {
+  kind: 'ovdp';
+  title: string;
+  text: string;
+  banks: { name: string; deposit: number; ovdp: number }[];
+  /** Tax on deposit interest (0.23 = 23%). */
+  tax: number;
+  note: string;
+  footnote: string;
 };
