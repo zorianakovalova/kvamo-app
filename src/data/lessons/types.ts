@@ -76,6 +76,11 @@ export type Art =
   | 'test1-intro'
   | 't1-contract'
   | 'pre-m2-cushion'
+  | 'v-m2-hook3'
+  | 'v-m2-what'
+  | 'v-m2-howmuch'
+  | 'v-m2-where'
+  | 'v-m2-howfast'
   | 'v-m2-recall'
   | 'v-m2-was'
   | 'v-m2-try'
@@ -215,6 +220,9 @@ export type HabitsStep = Base & { kind: 'habits'; title: string; items: Habit[];
 /** Choose for each picked habit: keep, less or drop; the jar fills (Figma 2 · 2.8). */
 export type ReduceStep = Base & { kind: 'reduce'; title: string; text: string; items: Habit[] };
 
+/** «Твоя подушка» (Figma 2 · 3.7, 3.8): income, a receipt of must-have costs, stable or not; then the cushion result. */
+export type CushionStep = Base & { kind: 'cushion'; title: string; text: string; fields: { label: string; value: number }[]; resultTitle: string };
+
 /** Values the learner entered in a calculator practice. */
 export type CalcState = { values: number[]; to: number[]; text: string; on: boolean[]; choice: number; flag: boolean; picks: number[] };
 
@@ -243,7 +251,7 @@ export type CalcStep = Base & {
   result: (s: CalcState) => { title?: string; text?: string; blocks: Block[]; cta?: string; save?: { label: string; id: string } };
 };
 
-export type Step = ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep | HabitsStep | ReduceStep;
+export type Step = ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep | HabitsStep | ReduceStep | CushionStep;
 
 export type Done = {
   title?: string;

@@ -30,7 +30,8 @@ export type IconName =
   | 'plus'
   | 'shield'
   | 'wallet'
-  | 'trophy';
+  | 'trophy'
+  | 'trend';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
@@ -106,6 +107,12 @@ export function Icon({ name, size = 24, color = colors.textPrimary, strokeWidth 
             strokeWidth={strokeWidth * 0.75}
           />
         </G>
+      )}
+      {name === 'trend' && (
+        <>
+          <Path d="M22 7l-8.5 8.5-5-5L2 17" {...p} />
+          <Path d="M16 7h6v6" {...p} />
+        </>
       )}
       {name === 'shield' && (
         <>

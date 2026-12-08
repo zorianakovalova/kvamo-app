@@ -11,6 +11,7 @@ import { useProfile } from '@/store/profile';
 import { dayKey, useProgress, type Stars as StarCount } from '@/store/progress';
 import { colors, space } from '@/theme/tokens';
 import { CalcView } from './CalcView';
+import { CushionView } from './CushionView';
 import { HabitsView, ReduceView } from './HabitsView';
 import { SortView } from './SortView';
 import { SubsView } from './SubsView';
@@ -77,6 +78,8 @@ export function LessonFlow({ lesson, module, content, short }: { lesson: Lesson;
       return <HabitsView key={index} step={step} {...props} />;
     case 'reduce':
       return <ReduceView key={index} step={step} {...props} />;
+    case 'cushion':
+      return <CushionView key={index} step={step} {...props} />;
     case 'calc':
       return <CalcView key={index} step={step} {...props} onNext={() => next()} />;
   }
