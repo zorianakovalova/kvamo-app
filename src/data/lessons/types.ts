@@ -74,6 +74,11 @@ export type Art =
   | 'sim1-thu'
   | 'sim1-fri'
   | 'test1-intro'
+  | 't1-contract'
+  | 't1-card'
+  | 't1-calendar'
+  | 't1-cashback'
+  | 't1-badge'
   | 'story-m2'
   | 'cushion'
   | 'sit-m2-l1'
@@ -143,7 +148,7 @@ export type SituationStep = Base & {
 };
 
 /** Object picture from assets/img/obj (Figma «Illustration/Object»). */
-export type Obj = 'house' | 'travel-pass' | 'streaming' | 'pills' | 'groceries' | 'bus' | 'coffee' | 'phone' | 'sneakers';
+export type Obj = 'house' | 'travel-pass' | 'streaming' | 'pills' | 'groceries' | 'bus' | 'coffee' | 'phone' | 'sneakers' | 'headphones';
 
 /** Drag-and-drop practice (Figma 3.6): every card goes into the needs or the wants basket. */
 export type SortStep = Base & {
@@ -251,6 +256,11 @@ export type TestQuestion = {
   correct: number[];
   explain: string;
   wrongExplain?: string;
+  /** Picture between the question and the answers (Figma T.2, T.7, T.8, T.10). */
+  art?: Art;
+  alt?: string;
+  /** Answers as a grid of object tiles (Figma T.5, T.19). */
+  icons?: Obj[];
   lesson: string;
   topic: string;
   short: string;
@@ -318,4 +328,17 @@ export type TestCopy = {
   badgeNote?: string;
 };
 
-export type Test = { pass: number; minutes: number; attempts: TestQuestion[][]; nextModule?: string; copy?: TestCopy; art?: Art };
+export type Test = {
+  pass: number;
+  minutes: number;
+  attempts: TestQuestion[][];
+  nextModule?: string;
+  copy?: TestCopy;
+  art?: Art;
+  /** «Що перевіримо» chips on the intro (Figma T.1). */
+  topics?: string[];
+  /** Badge with confetti on the badge screen (Figma T.16). */
+  badgeArt?: Art;
+  /** Next module name on the badge screen card. */
+  nextTitle?: string;
+};

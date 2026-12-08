@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type ImageStyle } from 'react-native';
 import { useSafeAreaInsets } from '@/lib/insets';
 
 import { Button } from '@/components/Button';
@@ -104,12 +104,12 @@ export function LessonChip({ label }: { label: string }) {
   );
 }
 
-export function ArtImage({ art, alt }: { art: Art; alt?: string }) {
+export function ArtImage({ art, alt, style }: { art: Art; alt?: string; style?: ImageStyle }) {
   const a = ART[art];
   return (
     <Image
       source={a.src}
-      style={{ width: '100%', aspectRatio: a.ratio, borderRadius: radius.lg }}
+      style={[{ width: '100%', aspectRatio: a.ratio, borderRadius: radius.lg }, style]}
       contentFit="cover"
       accessible={!!alt}
       accessibilityLabel={alt}
@@ -266,7 +266,20 @@ function Choose({ items }: { items: [string, string][] }) {
   );
 }
 
-export function DataTable({ title, rows, total, onRowPress }: { title?: string; rows: [string, string][]; total?: boolean; onRowPress?: (i: number) => void }) {
+export function DataTable({
+  title,
+  rows,
+  total,
+  large,
+  onRowPress,
+}: {
+  title?: string;
+  rows: [string, string][];
+  total?: boolean;
+  /** 16 px rows with a medium value (Figma T.14 «Data · Помилки»). */
+  large?: boolean;
+  onRowPress?: (i: number) => void;
+}) {
   return (
     <View style={styles.card}>
       {title ? (
@@ -285,10 +298,10 @@ export function DataTable({ title, rows, total, onRowPress }: { title?: string; 
             accessibilityRole={onRowPress ? 'button' : undefined}
             style={({ pressed }) => [styles.row, !last && styles.divider, pressed && { opacity: 0.7 }]}
           >
-            <Text variant={strong ? 'text14Strong' : 'text14'} style={{ flex: 1 }}>
+            <Text variant={strong ? 'text14Strong' : large ? 'text16' : 'text14'} style={{ flex: 1 }}>
               {label}
             </Text>
-            <Text variant={strong ? 'text14Strong' : 'text14'} style={{ textAlign: 'right', maxWidth: '55%' }}>
+            <Text variant={strong ? 'text14Strong' : large ? 'text16Medium' : 'text14'} style={{ textAlign: 'right', maxWidth: '55%' }}>
               {value}
             </Text>
           </Pressable>
@@ -500,6 +513,7 @@ export const OBJ: Record<Obj, number[]> = {
   coffee: [require('../../../assets/img/obj/coffee-edf1ee.png')],
   phone: [require('../../../assets/img/obj/phone-edf1ee.png')],
   sneakers: [require('../../../assets/img/obj/sneakers-edf1ee.png')],
+  headphones: [require('../../../assets/img/obj/headphones-edf1ee.png'), require('../../../assets/img/obj/headphones-ffffff.png')],
 };
 
 /** Square answer tile with an object picture (Figma 1.4 «Options grid»). */

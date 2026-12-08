@@ -204,7 +204,7 @@ function Week({ sim, choices, spent, today }: { sim: Simulation; choices: Choice
   );
 }
 
-function Stat({ icon, bg, color, value, label }: { icon: IconName; bg: string; color: string; value: string; label: string }) {
+export function Stat({ icon, bg, color, value, label }: { icon: IconName; bg: string; color: string; value: string; label: string }) {
   return (
     <View style={styles.stat}>
       <View style={[styles.statIcon, { backgroundColor: bg }]}>

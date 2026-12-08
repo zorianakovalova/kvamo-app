@@ -1,19 +1,22 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, View, type ImageStyle } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Icon, type IconName } from '@/components/Icon';
 import { Callout } from '@/components/library/LibraryUI';
 import { TestStepDone } from '@/components/path/Cube';
 import { BadgeArt } from '@/components/profile/ProfileUI';
 import { Text } from '@/components/Text';
 import { BADGES } from '@/data/badges';
-import type { Test, TestQuestion } from '@/data/lessons';
-import { findLesson, plural, type Lesson, type Module } from '@/data/modules';
+import type { Art, Test, TestQuestion } from '@/data/lessons';
+import { findLesson, MODULES, plural, type Lesson, type Module } from '@/data/modules';
 import { useProgress, type Stars } from '@/store/progress';
-import { colors, space } from '@/theme/tokens';
+import { colors, fonts, radius, space } from '@/theme/tokens';
 import { useAfterLesson } from './LessonFlow';
-import { ArtImage, DataTable, DoneHeader, FeedbackPanel, Header, LeaveSheet, LessonChip, LessonFrame, Message, Option, type OptionState } from './LessonUI';
+import { ArtImage, DataTable, DoneHeader, FeedbackPanel, Header, LeaveSheet, LessonChip, LessonFrame, Message, Option, OptionTile, type OptionState } from './LessonUI';
+import { Stat } from './SimFlow';
 
 type Phase =
   | { name: 'intro' }
@@ -86,22 +89,29 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
             <LessonChip label={`Спроба ${attempt + 1}`} />
           </View>
         ) : null}
-        <Header title="Підсумковий тест" display sub={attempt > 0 ? 'Питання інші, тема та сама. Ти вже знаєш, на що звернути увагу.' : undefined} />
-        <DataTable
-          rows={
-            attempt > 0
-              ? [
-                  ['Питань', String(total)],
-                  ['Щоб скласти', `від ${test.pass} з ${total}`],
-                ]
-              : [
-                  ['Питань', String(total)],
-                  ['Час', `≈ ${test.minutes} хв`],
-                  ['Щоб скласти', `від ${test.pass} з ${total}`],
-                ]
-          }
-        />
-        {attempt === 0 ? <Message text="Помилки не страшні: після тесту розберемо кожну." /> : null}
+        <Header title="Підсумковий тест" display />
+        <Text variant="text16" color={colors.textSecondary}>
+          {attempt > 0 ? 'Питання інші, тема та сама. Ти вже знаєш, на що звернути увагу.' : `${total} питань з усіх занять модуля. Можна пройти ще раз.`}
+        </Text>
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          <Fact icon="book" color="#4573bf" bg="#d2e4fa" value={String(total)} label={plural(total, 'питання', 'питання', 'питань')} />
+          <Fact icon="clock" color="#306b33" bg="#c6eb7a" value={`≈ ${test.minutes} хв`} label="на проходження" />
+          <Fact icon="trophy" color="#309457" bg="#e4f6ec" value={`${test.pass} з ${total}`} label="щоб скласти" />
+        </View>
+        {test.topics ? (
+          <View style={styles.topics}>
+            <Text variant="text14Medium" color={colors.textSecondary}>
+              Що перевіримо
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+              {test.topics.map((t) => (
+                <View key={t} style={styles.topic}>
+                  <Text variant="text14Medium">{t}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : null}
       </LessonFrame>
     );
   }
@@ -124,7 +134,7 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
       if (phase.index < total - 1) return setPhase({ name: 'question', index: phase.index + 1, picked: [], checked: false });
       const result = all.filter((a, i) => same(a, questions[i].correct)).length;
       setPrevious(result);
-      if (result >= test.pass) completeLesson(lesson.id, (result === total ? 3 : result >= total - 2 ? 2 : 1) as Stars);
+      if (result >= test.pass) completeLesson(lesson.id, rating(result, total));
       setPhase({ name: 'result' });
     };
     return (
@@ -145,11 +155,20 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
         >
           <Header chips={[`Питання ${phase.index + 1} з ${total}`]} />
           <Header title={q.q} />
-          <View style={{ gap: space.sm }} accessibilityRole={multi ? undefined : 'radiogroup'}>
-            {q.options.map((o, i) => (
-              <Option key={o} label={o} checkbox={multi} state={state(i)} disabled={phase.checked} onPress={() => pick(i)} />
-            ))}
-          </View>
+          {q.art ? <ArtImage art={q.art} alt={q.alt} style={BLEED[q.art]} /> : null}
+          {q.icons ? (
+            <View style={styles.grid} accessibilityRole="radiogroup">
+              {q.options.map((o, i) => (
+                <OptionTile key={o} label={o} icon={q.icons![i]} state={state(i)} disabled={phase.checked} onPress={() => pick(i)} />
+              ))}
+            </View>
+          ) : (
+            <View style={{ gap: space.sm }} accessibilityRole={multi ? undefined : 'radiogroup'}>
+              {q.options.map((o, i) => (
+                <Option key={o} label={o} checkbox={multi} state={state(i)} disabled={phase.checked} onPress={() => pick(i)} />
+              ))}
+            </View>
+          )}
         </LessonFrame>
         <LeaveSheet
           visible={leaving}
@@ -219,6 +238,63 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
           ))}
         </View>
         <Callout text={q.explain} tone="example" />
+      </LessonFrame>
+    );
+  }
+
+  if (phase.name === 'badge' && !copy) {
+    const badge = BADGES.find((b) => b.module?.id === module.id);
+    const lessons = module.lessons.filter((x) => x.kind === 'lesson');
+    const next = MODULES[module.number];
+    const home = () => router.dismissTo('/');
+    return (
+      <LessonFrame
+        onClose={home}
+        footer={
+          <>
+            <Button label={next ? `До модуля ${next.number}` : 'На головну'} onPress={home} />
+            {next ? <Button label="На головну" variant="link" onPress={home} /> : null}
+          </>
+        }
+      >
+        <View style={{ alignItems: 'center', gap: 6 }}>
+          {test.badgeArt ? (
+            <ArtImage art={test.badgeArt} alt={badge ? `Бейдж «${badge.title}»` : undefined} />
+          ) : badge ? (
+            <BadgeArt badge={badge} earned size={176} />
+          ) : null}
+          {badge ? (
+            <Text variant="title1" accessibilityRole="header" style={{ textAlign: 'center' }}>
+              Бейдж «{badge.title}»
+            </Text>
+          ) : null}
+          <Text variant="text16" color={colors.textSecondary} style={{ textAlign: 'center' }}>
+            Модуль {module.number} пройдено
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          <Stat icon="book" bg="#d2e4fa" color="#4573bf" value={`${lessons.filter((x) => stars[x.id]).length} з ${lessons.length}`} label="занять" />
+          <Stat icon="trophy" bg="#e4f6ec" color="#309457" value={`${score} з ${total}`} label="у тесті" />
+        </View>
+        {next ? (
+          <Pressable
+            onPress={home}
+            accessibilityRole="button"
+            accessibilityLabel={`Модуль ${next.number}: ${test.nextTitle ?? next.title}`}
+            style={({ pressed }) => [styles.next, pressed && { opacity: 0.85 }]}
+          >
+            <Image source={NEXT_JAR} style={{ width: 56, height: 56, borderRadius: 12 }} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="text14" color={colors.textSecondary}>
+                Модуль {next.number}
+              </Text>
+              <Text variant="subheadlineStrong" style={{ lineHeight: 18 }}>
+                {test.nextTitle ?? next.title}
+              </Text>
+            </View>
+            <Icon name="chevronRight" size={20} color={colors.ink} />
+          </Pressable>
+        ) : null}
       </LessonFrame>
     );
   }
@@ -335,9 +411,9 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
           </>
         }
       >
-        <DoneHeader title="Тест складено" stars={score === total ? 3 : score >= total - 2 ? 2 : 1} sub={`${score} з ${total} правильних`} />
+        <DoneHeader title="Тест складено" stars={rating(score, total)} sub={`${score} з ${total} правильних`} />
         <Callout text={`Модуль ${module.number} пройдено. Бейдж уже в профілі.`} />
-        {mistakes.length ? <DataTable title="Помилки" rows={mistakes.map(({ q, i }) => [`${i + 1}. ${q.short}`, q.topic])} /> : null}
+        {mistakes.length ? <DataTable title="Помилки" large rows={mistakes.map(({ q, i }) => [`${i + 1}. ${q.short}`, q.topic])} /> : null}
       </LessonFrame>
     );
   }
@@ -362,18 +438,138 @@ export function TestFlow({ lesson, module, test }: { lesson: Lesson; module: Mod
       }
     >
       <View style={{ alignItems: 'center', gap: space.sm }}>
-        <TestStepDone />
+        <Image source={RATING_OFF} style={{ width: 144, height: 78 }} contentFit="contain" accessibilityLabel="0 з 3 зірок" />
         <Text variant="title1" accessibilityRole="header" style={{ textAlign: 'center' }}>
           Ще трохи практики
         </Text>
-        <Text variant="subheadline" color={colors.textSecondary} style={{ textAlign: 'center' }}>
-          {score} з {total} правильних. Щоб скласти, потрібно {test.pass}.
-        </Text>
       </View>
-      <DataTable title="Варто повторити" rows={byLesson(mistakes.map((m) => m.q))} />
+      <Score score={score} total={total} pass={test.pass} />
+      <View style={styles.repeat}>
+        <Text variant="text14" color={colors.textSecondary} style={{ paddingBottom: 0 }}>
+          Варто повторити
+        </Text>
+        {repeatRows(mistakes.map((m) => m.q)).map((r, i, all) => (
+          <View key={r.id} style={[styles.repeatRow, i < all.length - 1 && styles.divider]}>
+            <View style={[styles.repeatIcon, { backgroundColor: r.bg }]}>
+              <Icon name={r.icon} size={24} color={colors.ink} strokeWidth={1.6} />
+            </View>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text variant="text16Strong">{r.title}</Text>
+              <Text variant="text14" color={colors.textSecondary}>
+                {r.n} {plural(r.n, 'помилка', 'помилки', 'помилок')}
+              </Text>
+            </View>
+          </View>
+        ))}
+      </View>
     </LessonFrame>
   );
 }
+
+/** Stars for a passed test: Figma T.14 shows three stars for 8 of 10. */
+const rating = (score: number, total: number): Stars => (score >= total - 2 ? 3 : score >= total - 3 ? 2 : 1);
+
+/** Figma pictures overhang their frames (shadow, sticker); keep the layout spacing of the frame. */
+const BLEED: Partial<Record<Art, ImageStyle>> = {
+  't1-contract': { marginTop: -2, marginBottom: -26 },
+  't1-cashback': { marginTop: -12 },
+};
+
+const RATING_OFF = require('../../../assets/img/rating/r0.png');
+const NEXT_JAR = require('../../../assets/img/lesson/t1-next-jar.png');
+
+/** Lesson rows of «Варто повторити» (Figma T.17). */
+const REPEAT: Record<string, { title: string; icon: IconName; bg: string }> = {
+  m1l2: { title: 'Дохід: брудна і чиста', icon: 'wallet', bg: '#d2e4fa' },
+  m1l3: { title: 'Потреби і бажання', icon: 'compass', bg: '#e4f6ec' },
+  m1l4: { title: 'Правило 50/30/20', icon: 'book', bg: '#d8f28a' },
+  m1l5: { title: 'Облік витрат', icon: 'clock', bg: '#f1f6fd' },
+  m1l6: { title: 'Пастки витрат', icon: 'shield', bg: '#fdf3ef' },
+};
+
+function repeatRows(qs: TestQuestion[]) {
+  const counts = new Map<string, number>();
+  qs.forEach((q) => counts.set(q.lesson, (counts.get(q.lesson) ?? 0) + 1));
+  return [...counts].map(([id, n]) => ({ id, n, ...(REPEAT[id] ?? { title: findLesson(id)?.title ?? id, icon: 'book' as IconName, bg: '#d2e4fa' }) }));
+}
+
+/** Fact tile on the test intro (Figma T.1 «Факти тесту»). */
+function Fact({ icon, color, bg, value, label }: { icon: IconName; color: string; bg: string; value: string; label: string }) {
+  return (
+    <View style={styles.fact}>
+      <View style={[styles.factIcon, { backgroundColor: bg }]}>
+        <Icon name={icon} size={18} color={color} strokeWidth={1.4} />
+      </View>
+      <Text style={styles.factValue}>{value}</Text>
+      {/* Figma lets «на проходження» run into the tile padding. */}
+      <Text variant="text14" color={colors.textSecondary} style={{ marginHorizontal: -8, textAlign: 'center' }}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/** Score card with ten cells and the pass mark (Figma T.17 «Рахунок»). */
+function Score({ score, total, pass }: { score: number; total: number; pass: number }) {
+  const need = pass - score;
+  return (
+    <View style={styles.score} accessible accessibilityLabel={`${score} з ${total} правильних, поріг ${pass}`}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4, flex: 1 }}>
+          <Text style={styles.scoreValue}>{score}</Text>
+          <Text variant="subheadlineMedium" color={colors.textSecondary}>
+            з {total}
+          </Text>
+        </View>
+        {need > 0 ? (
+          <View style={styles.topic}>
+            <Text variant="text14Medium">ще {need} до заліку</Text>
+          </View>
+        ) : null}
+      </View>
+      <View>
+        <View style={{ flexDirection: 'row', gap: 4, height: 20, alignItems: 'center' }}>
+          {Array.from({ length: total }, (_, i) => (
+            <View
+              key={i}
+              style={[
+                styles.cell,
+                i < score ? { backgroundColor: colors.accent } : i < pass ? { borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.ink } : { backgroundColor: colors.backgroundTertiary },
+              ]}
+            />
+          ))}
+          <View style={[styles.mark, { left: `${(pass / total) * 100}%` }]} />
+        </View>
+        <View style={{ flexDirection: 'row' }}>
+          <Text variant="text14" color={colors.textSecondary} style={{ flex: 1 }}>
+            правильні
+          </Text>
+          <Text variant="text14Medium" style={{ position: 'absolute', right: `${100 - (pass / total) * 100}%` }}>
+            поріг {pass}
+          </Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  fact: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 14, paddingHorizontal: 8, backgroundColor: colors.surface, borderRadius: 12 },
+  factIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  factValue: { fontFamily: fonts.display, fontSize: 18, lineHeight: 22, color: colors.ink },
+  topics: { gap: space.md, padding: space.lg, backgroundColor: colors.surface, borderRadius: radius.lg },
+  topic: { paddingVertical: 4, paddingHorizontal: 8, borderRadius: radius.pill, backgroundColor: colors.backgroundTertiary },
+  next: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, backgroundColor: colors.surface, borderRadius: radius.lg },
+  score: { gap: space.md, paddingVertical: 14, paddingHorizontal: space.lg, backgroundColor: colors.surface, borderRadius: radius.lg },
+  scoreValue: { fontFamily: fonts.display, fontSize: 28, lineHeight: 35, color: colors.ink },
+  cell: { flex: 1, height: 14, borderRadius: 4 },
+  mark: { position: 'absolute', top: 0, width: 2, height: 20, marginLeft: -3, borderRadius: 1, backgroundColor: colors.ink },
+  repeat: { paddingTop: 14, paddingBottom: 6, paddingHorizontal: space.lg, backgroundColor: colors.surface, borderRadius: radius.lg },
+  repeatRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
+  repeatIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  divider: { borderBottomWidth: 1, borderBottomColor: 'rgba(11,16,13,0.1)' },
+});
 
 function byLesson(qs: TestQuestion[]): [string, string][] {
   const counts = new Map<string, number>();

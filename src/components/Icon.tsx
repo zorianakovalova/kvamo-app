@@ -1,4 +1,4 @@
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 import { colors } from '@/theme/tokens';
 
@@ -29,7 +29,8 @@ export type IconName =
   | 'bookmarkOutline'
   | 'plus'
   | 'shield'
-  | 'wallet';
+  | 'wallet'
+  | 'trophy';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number };
 
@@ -96,6 +97,16 @@ export function Icon({ name, size = 24, color = colors.textPrimary, strokeWidth 
       {name === 'bell' && <Path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" {...p} />}
       {name === 'play' && <Path d="M7 4.5v15l12-7.5z" {...p} />}
       {name === 'close' && <Path d="M6 6l12 12M18 6 6 18" {...p} />}
+      {name === 'trophy' && (
+        // Figma Icon/trophy is drawn on an 18 px grid.
+        <G transform="scale(1.3333)">
+          <Path
+            d="M12 4.5V3H6v1.5m6 0v2.25a3 3 0 0 1-3 3m3-5.25h2.25a2.1 2.1 0 0 1-2.25 3M9 9.75a3 3 0 0 1-3-3V4.5m3 5.25v3M6 4.5H3.75A2.1 2.1 0 0 0 6 7.5m0 8.25h6"
+            {...p}
+            strokeWidth={strokeWidth * 0.75}
+          />
+        </G>
+      )}
       {name === 'shield' && (
         <>
           <Path d="M12 21s7-3.5 7-9V5.5L12 3 5 5.5V12c0 5.5 7 9 7 9z" {...p} />
