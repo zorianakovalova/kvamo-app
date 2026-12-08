@@ -15,6 +15,7 @@ import { CushionView } from './CushionView';
 import { BasketView } from './BasketView';
 import { OvdpView } from './OvdpView';
 import { PricesView } from './PricesView';
+import { StocksView } from './StocksView';
 import { GoalView } from './GoalView';
 import { DepositView } from './DepositView';
 import { HabitsView, ReduceView } from './HabitsView';
@@ -89,6 +90,8 @@ export function LessonFlow({ lesson, module, content, short }: { lesson: Lesson;
       return <DepositView key={index} step={step} {...props} />;
     case 'goal':
       return <GoalView key={index} step={step} {...props} />;
+    case 'stocks':
+      return <StocksView key={index} step={step} {...props} onNext={() => next()} />;
     case 'ovdp':
       return <OvdpView key={index} step={step} {...props} onNext={() => next()} />;
     case 'basket':

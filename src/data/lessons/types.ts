@@ -152,6 +152,11 @@ export type Art =
   | 'v-m3-notes'
   | 'v-m3-buy'
   | 'v-m3-payouts'
+  | 'v-m3-own'
+  | 'v-m3-share'
+  | 'v-m3-stock-fund'
+  | 'v-m3-jumps'
+  | 'v-m3-marta-fund'
   | 'skill-m3-1'
   | 'skill-m3-2'
   | 'skill-m3-3'
@@ -328,7 +333,7 @@ export type BasketStep = Base & {
   callout: (total: number) => string;
 };
 
-export type Step = OvdpStep | BasketStep | ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep | HabitsStep | ReduceStep | CushionStep | PricesStep | DepositStep | GoalStep;
+export type Step = StocksStep | OvdpStep | BasketStep | ContentStep | QuestionStep | SituationStep | SortStep | PlanStep | RecordStep | SubsStep | CalcStep | HabitsStep | ReduceStep | CushionStep | PricesStep | DepositStep | GoalStep;
 
 export type Done = {
   title?: string;
@@ -481,4 +486,16 @@ export type OvdpStep = Base & {
   rateNote: string;
   note: string;
   footnote: string;
+};
+
+/** «Перевір свою частку акцій» (Figma 3 · 5.7–5.8): the stocks from the basket, when the money is needed, then a bad year. */
+export type StocksStep = Base & {
+  kind: 'stocks';
+  title: string;
+  text: string;
+  question: string;
+  options: string[];
+  value: number;
+  /** Per option: result title, card text from the one-stock amount, grey note. */
+  results: { title: string; card: (stock: number) => string; note: string }[];
 };
