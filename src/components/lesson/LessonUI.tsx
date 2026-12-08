@@ -512,7 +512,7 @@ export const OBJ: Record<Obj, number[]> = {
   bus: [require('../../../assets/img/obj/bus-edf1ee.png')],
   coffee: [require('../../../assets/img/obj/coffee-edf1ee.png')],
   phone: [require('../../../assets/img/obj/phone-edf1ee.png')],
-  sneakers: [require('../../../assets/img/obj/sneakers-edf1ee.png')],
+  sneakers: [require('../../../assets/img/obj/sneakers-edf1ee.png'), require('../../../assets/img/obj/sneakers-ffffff.png')],
   headphones: [require('../../../assets/img/obj/headphones-edf1ee.png'), require('../../../assets/img/obj/headphones-ffffff.png')],
 };
 

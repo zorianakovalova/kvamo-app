@@ -133,8 +133,8 @@ export function SimFlow({ lesson, module, sim }: { lesson: Lesson; module: Modul
         ) : null
       }
     >
-      <Week sim={sim} choices={choices.slice(0, index)} spent={spent} today={index} />
       <Money wants={wants} total={sim.wants} bank={bank} bankFull={bank === sim.bank} />
+      <Week sim={sim} choices={choices.slice(0, index)} spent={spent} today={index} />
       <ArtImage art={day.scene} alt={day.sceneAlt} />
       <Header title={day.text} />
       <View style={{ gap: space.sm }} accessibilityRole="radiogroup">
