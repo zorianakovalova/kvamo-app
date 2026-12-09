@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
@@ -9,7 +10,7 @@ import { Text } from '@/components/Text';
 import { plural } from '@/data/modules';
 import { useProfile } from '@/store/profile';
 import { dayKey, useProgress } from '@/store/progress';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { colors, radius, space } from '@/theme/tokens';
 
 const MONTHS = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
 const RULES: [IconName, string][] = [
@@ -40,15 +41,14 @@ export default function StreakDetails() {
       nav={<GlassButton icon="chevronLeft" label="Назад" onPress={() => router.back()} />}
       bodyStyle={{ paddingHorizontal: space.lg, paddingTop: space.xl, paddingBottom: space.xxxl, gap: space.xxl }}
     >
-      <View style={styles.hero}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Icon name="flame" size={24} color={colors.ink} />
-          <Text variant="subheadlineStrong">Твій вогник</Text>
+      <View style={styles.hero} accessible accessibilityLabel={`Твій вогник: ${streak} ${plural(streak, 'день', 'дні', 'днів')} поспіль`}>
+        <View style={styles.flame}>
+          <Image source={require('../../../assets/img/flame.png')} style={StyleSheet.absoluteFill} contentFit="contain" />
+          <Text variant="displayLarge" color={colors.textInverse} style={styles.count}>
+            {streak}
+          </Text>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }} accessibilityLabel={`${streak} ${plural(streak, 'день', 'дні', 'днів')} поспіль`}>
-          <Text style={styles.big}>{streak}</Text>
-          <Text variant="text16Strong">{plural(streak, 'день', 'дні', 'днів')} поспіль</Text>
-        </View>
+        <Text variant="text16Strong">{plural(streak, 'день', 'дні', 'днів')} поспіль</Text>
       </View>
 
       <View style={styles.card}>
@@ -81,12 +81,12 @@ export default function StreakDetails() {
               return (
                 <View
                   key={i}
-                  style={[styles.cell, styles.day, done && styles.done, off && styles.off, isToday && styles.today]}
+                  style={[styles.cell, styles.day, done && styles.done, off && styles.off, isToday && (done ? styles.todayDone : styles.today)]}
                   accessibilityLabel={`${n} ${MONTHS[m].toLowerCase()}${done ? ', заняття' : ''}${isToday ? ', сьогодні' : ''}`}
                 >
                   <Text
                     variant={done || isToday ? 'text14Strong' : 'text14'}
-                    color={isToday ? colors.textInverse : done ? colors.textPrimary : future ? 'rgba(11,16,13,0.32)' : colors.textSecondary}
+                    color={isToday && !done ? colors.textInverse : done ? colors.textPrimary : future ? 'rgba(11,16,13,0.32)' : colors.textSecondary}
                   >
                     {n}
                   </Text>
@@ -131,8 +131,9 @@ function Legend({ dot, label }: { dot: object; label: string }) {
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: radius.lg, backgroundColor: colors.accent, padding: space.lg, gap: space.md },
-  big: { fontFamily: fonts.display, fontSize: 64, lineHeight: 72, color: colors.textPrimary },
+  hero: { alignItems: 'center', gap: space.sm },
+  flame: { width: 115, height: 162, alignItems: 'center' },
+  count: { position: 'absolute', top: 100 },
   card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.glassStrong, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   week: { flexDirection: 'row', justifyContent: 'space-between' },
   cell: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
@@ -140,5 +141,6 @@ const styles = StyleSheet.create({
   done: { backgroundColor: colors.accent, borderWidth: 0 },
   off: { backgroundColor: 'rgba(118,138,126,0.12)', borderWidth: 0 },
   today: { backgroundColor: colors.ink, borderWidth: 2, borderColor: colors.ink },
+  todayDone: { backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.ink },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, rowGap: space.sm, marginTop: 4 },
 });

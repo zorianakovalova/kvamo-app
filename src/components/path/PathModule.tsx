@@ -1,14 +1,16 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { moduleMinutes, plural, type Lesson, type Module } from '@/data/modules';
+import { findLesson, moduleMinutes, plural, type Lesson, type Module } from '@/data/modules';
 import type { Stars } from '@/store/progress';
 import { colors, space } from '@/theme/tokens';
 import { ProgressRing } from '../ProgressRing';
 import { Text } from '../Text';
 import { LessonBook, type BookState } from './LessonBook';
+import { LockedSheet } from './LockedSheet';
 
 /** Geometry of the Figma "Trail" (393 pt wide frame, 1460 pt per module). */
 const DESIGN_W = 393;
@@ -74,6 +76,8 @@ export function PathModule({ module, stars, currentLessonId, done, last }: Props
   const total = module.lessons.length;
   const road = ROAD + (last ? '' : ROAD_END);
   const trailH = TRAIL_H;
+  const [locked, setLocked] = useState<{ lesson: Lesson; module: Module; index: number } | null>(null);
+  const current = currentLessonId ? findLesson(currentLessonId) : undefined;
 
   return (
     <View>
@@ -127,11 +131,12 @@ export function PathModule({ module, stars, currentLessonId, done, last }: Props
           const top = 36 + BOOK_PITCH * i;
           const chip = lesson.kind === 'test' ? 'ТЕСТ' : lesson.kind === 'lesson' ? null : 'ПРАКТИКА';
           const meta = result ? 'Пройдено' : lesson.kind === 'test' ? lesson.summary : `${lesson.minutes} хв`;
-          const label = `${lesson.title}. ${result ? `Пройдено, ${result} з 3 зірок` : isCurrent ? 'Зараз' : meta}`;
+          const label = `${lesson.title}. ${result ? `Пройдено, ${result} з 3 зірок` : isCurrent ? 'Зараз' : `${meta}, закрито`}`;
+          const press = () => (state === 'locked' ? setLocked({ lesson, module, index: i }) : open(lesson));
           return (
             <View key={lesson.id} style={StyleSheet.absoluteFill} pointerEvents="box-none">
               <Pressable
-                onPress={() => open(lesson)}
+                onPress={press}
                 accessibilityRole="button"
                 accessibilityLabel={label}
                 style={{
@@ -145,7 +150,7 @@ export function PathModule({ module, stars, currentLessonId, done, last }: Props
                 <LessonBook moduleId={module.id} index={i} state={state} stars={result ?? 0} />
               </Pressable>
               <View style={[styles.labelSlot, { left: ox + (i % 2 === 0 ? 172 : 15), top: top + 14 }]} pointerEvents="box-none">
-                <Pressable onPress={() => open(lesson)} importantForAccessibility="no" style={[styles.label, result ? styles.labelDone : isCurrent ? styles.labelNow : null]}>
+                <Pressable onPress={press} importantForAccessibility="no" style={[styles.label, result ? styles.labelDone : isCurrent ? styles.labelNow : null]}>
                   {isCurrent ? (
                     <View style={[styles.chip, { backgroundColor: colors.ink }]}>
                       <Text variant="captionStrong" color={colors.textInverse}>
@@ -169,6 +174,15 @@ export function PathModule({ module, stars, currentLessonId, done, last }: Props
           );
         })}
       </View>
+      <LockedSheet
+        locked={locked}
+        current={current}
+        onClose={() => setLocked(null)}
+        onOpenCurrent={() => {
+          setLocked(null);
+          if (current) open(current);
+        }}
+      />
     </View>
   );
 }
