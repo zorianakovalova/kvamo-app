@@ -28,7 +28,7 @@ export default function TermScreen() {
 
   const used = (term.usedIn ?? []).map(findMaterial).filter((m) => !!m);
   const related = (term.related ?? []).map(findTerm).filter((t) => !!t);
-  const moduleLine = (n: number) => `Модуль ${n} “${MODULES[n - 1]?.title ?? ''}”`;
+  const moduleLine = (n: number) => `Модуль ${n} «${MODULES[n - 1]?.title ?? ''}»`;
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>

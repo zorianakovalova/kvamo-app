@@ -1,4 +1,5 @@
 import { GLOSSARY } from './glossary';
+import { MODULES } from './modules';
 import type { StickerName } from '@/components/library/stickers';
 import type { TintedName } from '@/components/library/tinted';
 
@@ -55,11 +56,11 @@ const tile = {
 };
 
 export const MATERIALS: Material[] = [
-  { id: 'story-student', kind: 'story', module: 1, title: 'Бюджет студентки на 12 000 грн', subtitle: 'Реальний розподіл за місяць', tile: require('../../assets/img/lib/art-payslip.png'), keywords: 'бюджет студентка' },
+  { id: 'story-student', kind: 'story', module: 1, title: 'Бюджет студентки на 12 000 грн', subtitle: 'Реальний розподіл за місяць', tile: require('../../assets/img/lib/art-payslip.png'), keywords: 'бюджет студентка' },
   { id: 'story-family', kind: 'story', module: 1, title: 'Сім\'я з двома дітьми', subtitle: 'Бюджет на чотирьох', tile: require('../../assets/img/lib/art-needs.png'), keywords: 'бюджет сім\'я' },
-  { id: 'story-deposit', kind: 'story', module: 2, title: '10 000 грн на депозиті 3 роки', subtitle: 'Скільки реально виросте', tile: require('../../assets/img/lib/art-cushion.png'), keywords: 'депозит' },
+  { id: 'story-deposit', kind: 'story', module: 2, title: '10 000 грн на депозиті 3 роки', subtitle: 'Скільки реально виросте', tile: require('../../assets/img/lib/art-cushion.png'), keywords: 'депозит' },
   { id: 'story-inflation', kind: 'story', module: 2, title: 'Як інфляція з\'їла заначку', subtitle: 'Ціни 2021 і 2024', tile: require('../../assets/img/lib/art-cashback.png'), keywords: 'інфляція' },
-  { id: 'story-portfolio', kind: 'story', module: 3, title: 'Портфель на 5 000 грн', subtitle: 'Реальний розподіл активів', tile: require('../../assets/img/lib/art-ovdp-simple.png'), keywords: 'інвестиції портфель' },
+  { id: 'story-portfolio', kind: 'story', module: 3, title: 'Портфель на 5 000 грн', subtitle: 'Реальний розподіл активів', tile: require('../../assets/img/lib/art-ovdp-simple.png'), keywords: 'інвестиції портфель' },
   { id: 'story-scam', kind: 'story', module: 3, title: 'Схема про гарантовані 30%', subtitle: 'Розбір реальної піраміди', tile: require('../../assets/img/lib/art-ovdp-buy.png'), keywords: 'шахраї піраміда' },
   { id: 'art-subs', kind: 'article', module: 1, title: 'Підписки, що тихо з\'їдають бюджет', subtitle: 'Як скасувати зайві', minutes: 3, tile: require('../../assets/img/lib/art-payslip.png') },
   { id: 'art-cashback', kind: 'article', module: 1, title: 'Кешбек: вигода чи пастка', subtitle: 'Коли змушує витрачати більше', minutes: 3, tile: require('../../assets/img/lib/art-cashback.png') },
@@ -80,8 +81,8 @@ export const MATERIALS: Material[] = [
     tile: require('../../assets/img/lib/src-nbu.png'),
     site: { name: 'НБУ', host: 'bank.gov.ua', url: 'https://bank.gov.ua' },
   },
-  { id: 'src-fgvfo', kind: 'source', module: 2, title: 'ФГВФО: перевір свій банк', subtitle: 'Чи гарантовано ваш вклад', tile: require('../../assets/img/lib/src-nbu.png'), site: { name: 'ФГВФО', host: 'fgvfo.gov.ua', url: 'https://fgvfo.gov.ua' } },
-  { id: 'src-ukrstat', kind: 'source', module: 2, title: 'Держстат: індекс цін', subtitle: 'Офіційна інфляція щомісяця', tile: require('../../assets/img/lib/src-nbu.png'), site: { name: 'Держстат', host: 'ukrstat.gov.ua', url: 'https://ukrstat.gov.ua' } },
+  { id: 'src-fgvfo', kind: 'source', module: 2, title: 'ФГВФО: перевір свій банк', subtitle: 'Чи гарантовано твій вклад', tile: require('../../assets/img/lib/src-nbu.png'), site: { name: 'ФГВФО', host: 'fg.gov.ua', url: 'https://www.fg.gov.ua' } },
+  { id: 'src-ukrstat', kind: 'source', module: 2, title: 'Держстат: індекс цін', subtitle: 'Офіційна інфляція щомісяця', tile: require('../../assets/img/lib/src-nbu.png'), site: { name: 'Держстат', host: 'stat.gov.ua', url: 'https://stat.gov.ua' } },
   { id: 'lesson-income', kind: 'lesson', module: 1, title: 'Дохід', tile: tile.quizBudget, lessonId: 'm1l2', keywords: 'зарплата' },
   { id: 'sim-fx', kind: 'sim', module: 2, title: 'Обмін валюти', subtitle: 'Де курс вигідніший', minutes: 5, tile: tile.simWeek, keywords: 'євро долар курс обмінник' },
   { id: 'art-fgvfo', kind: 'article', module: 2, title: 'Скільки грошей захищає ФГВФО', subtitle: 'Гарантія вкладів у банках', minutes: 3, tile: require('../../assets/img/lib/art-cushion.png'), keywords: 'подушка депозит' },
@@ -181,13 +182,36 @@ const termId = (title: string, i: number) => LEGACY_ID[title] ?? `t-${i + 1}`;
 const ID_BY_TITLE = Object.fromEntries(GLOSSARY.map((g, i) => [g[0], termId(g[0], i)]));
 
 /** Glossary from the Figma "Словник" screens, sorted by the Ukrainian alphabet when shown. */
-export const TERMS: Term[] = GLOSSARY.map(([title, short, definition, example, lesson, module, related], i) => ({
+/**
+ * Glossary rows name lessons from the full course plan (modules 1–7). Only modules 1–3 exist so far,
+ * so each planned lesson is mapped to the built lesson that covers the term; terms from modules 4–7 get no «Де зустрічається».
+ */
+const LESSON_FOR: Record<string, string> = {
+  'Звідки беруться гроші': 'Дохід: брудна і чиста зарплата',
+  'Мій перший бюджет': 'Правило 50/30/20',
+  'Активи і пасиви': 'Чим інвестування відрізняється від заощадження',
+  'Що таке інвестиції': 'Чим інвестування відрізняється від заощадження',
+  'Акції і дивіденди': 'Акції та фонди простими словами',
+  'Депозит': 'Депозит і складний відсоток',
+  'Магія складного відсотка': 'Депозит і складний відсоток',
+  'Навіщо подушка безпеки': 'Фінансова подушка',
+  'Не клади всі яйця в один кошик': 'Диверсифікація',
+  'Чому дорожчають речі': 'Інфляція',
+  'Облігації простими словами': 'ОВДП',
+};
+const whereFor = (planned: string) => {
+  const title = LESSON_FOR[planned];
+  const module = title ? MODULES.find((m) => m.lessons.some((l) => l.title === title)) : undefined;
+  return title && module ? { lesson: title, module: `Модуль ${module.number} «${module.title}»` } : undefined;
+};
+
+export const TERMS: Term[] = GLOSSARY.map(([title, short, definition, example, lesson, , related], i) => ({
   id: termId(title, i),
   title,
   short,
   definition,
   example,
-  where: { lesson, module },
+  where: whereFor(lesson),
   related: related.map((r) => ID_BY_TITLE[r]).filter(Boolean),
 }));
 
@@ -229,7 +253,7 @@ export type Article = {
 export const ARTICLES: Record<string, Article> = {
   'art-subs': {
     id: 'art-subs',
-    chapter: '“Все про бюджет”',
+    chapter: '«Все про бюджет»',
     hero: require('../../assets/img/art/hero1.png'),
     heroLast: true,
     intro: 'Музика, кіно, хмара для фото – кожна підписка здається дрібницею. Але гроші списуються щомісяця, навіть коли нею не користуються.',
@@ -242,7 +266,7 @@ export const ARTICLES: Record<string, Article> = {
   },
   'art-cashback': {
     id: 'art-cashback',
-    chapter: '“Все про бюджет”',
+    chapter: '«Все про бюджет»',
     hero: require('../../assets/img/art/hero2.png'),
     heroLast: true,
     intro: 'Кешбек – це частина грошей, яку банк повертає після покупки. Він вигідний, лише коли купуєш те, що й так планувалося.',
@@ -252,7 +276,7 @@ export const ARTICLES: Record<string, Article> = {
   },
   'art-fx': {
     id: 'art-fx',
-    chapter: '“Заощадження”',
+    chapter: '«Заощадження»',
     hero: require('../../assets/img/art/hero3.png'),
     heroLast: true,
     intro: 'Заощадження можна тримати в гривні або в іноземній валюті. Гривня зазвичай дає вищий відсоток, а валюта захищає, коли гривня дешевшає.',
@@ -262,17 +286,17 @@ export const ARTICLES: Record<string, Article> = {
   },
   'art-fgvfo': {
     id: 'art-fgvfo',
-    chapter: '“Заощадження”',
+    chapter: '«Заощадження»',
     hero: require('../../assets/img/art/hero4.png'),
     heroLast: true,
     intro: 'Фонд гарантування вкладів фізичних осіб (ФГВФО) повертає гроші вкладникам, якщо банк закривається. Тому депозит у банку – одне з найнадійніших місць для подушки.',
     heading: 'Що захищає фонд',
-    visuals: [{ src: require('../../assets/img/art/vis4.png'), ratio: 1179 / 1032, alt: 'Гарантія діє для кожного банку окремо: до 600 000 грн у кожному.' }],
-    text: 'Як це працює?\nГарантія діє для кожного банку окремо. Якщо в одному банку лежить понад 600 000 грн, частину краще перенести в інший.\n\nВиплати починаються не пізніше ніж через 20 робочих днів після закриття банку.\n\nПеревір свій банк: на сайті fg.gov.ua є список банків – учасників фонду. Майже всі банки в Україні в ньому є.',
+    visuals: [{ src: require('../../assets/img/art/vis4.png'), ratio: 1179 / 1032, alt: 'Після воєнного стану гарантія діятиме для кожного банку окремо: щонайменше 600 000 грн у кожному.' }],
+    text: 'Як це працює?\nПоки триває воєнний стан і ще 3 місяці після нього, держава гарантує вклади повністю, на будь-яку суму.\n\nПотім діятиме ліміт: щонайменше 600 000 грн на одну людину в кожному банку. Тоді суму понад ліміт краще розділити між кількома банками.\n\nВиплати починаються не пізніше ніж через 20 робочих днів після закриття банку.\n\nПеревір свій банк: на сайті fg.gov.ua є список банків – учасників фонду. Майже всі банки в Україні в ньому є.',
   },
   'art-ovdp-buy': {
     id: 'art-ovdp-buy',
-    chapter: '“Основи інвестування”',
+    chapter: '«Основи інвестування»',
     hero: require('../../assets/img/art/hero5.png'),
     heroLast: true,
     intro: 'ОВДП – це облігації внутрішньої державної позики. Купуючи їх, позичаєш гроші державі, а вона повертає їх із відсотками. Купити можна просто в застосунку банку.',
@@ -282,7 +306,7 @@ export const ARTICLES: Record<string, Article> = {
   },
   'art-tax-invest': {
     id: 'art-tax-invest',
-    chapter: '“Основи інвестування”',
+    chapter: '«Основи інвестування»',
     hero: require('../../assets/img/art/hero6.png'),
     intro: 'Акції купили дешевше, а продали дорожче. Різниця між цими сумами – це прибуток. З нього треба заплатити податки.',
     heading: 'Скільки податків з прибутку',
@@ -315,7 +339,7 @@ export function plural(n: number, one: string, few: string, many: string) {
 
 export const termsLabel = (n: number) => `${n} ${plural(n, 'термін', 'терміни', 'термінів')}`;
 
-const norm = (s: string) => s.toLocaleLowerCase('uk').replace(/[’'ʼ]/g, '').trim();
+const norm = (s: string) => s.toLocaleLowerCase('uk').replace(/[’'ʼ]/g, '').replace(/\s+/g, ' ').trim();
 
 export function search(query: string) {
   const q = norm(query);

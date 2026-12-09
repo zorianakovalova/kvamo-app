@@ -95,7 +95,7 @@ export const BADGES: Badge[] = [
   moduleBadge('investor', 'Інвестор-початківець', 'investor', MODULES[2], MODULES[2].title),
   moduleBadge('taxes', 'Податки без страху', 'taxes', undefined, 'Податки'),
   moduleBadge('credit', 'Кредит під контролем', 'credit', undefined, 'Кредити'),
-  moduleBadge('fraud', 'Шахраям — ні', 'fraud', undefined, 'Захист від шахраїв'),
+  moduleBadge('fraud', 'Шахраям – ні', 'fraud', undefined, 'Захист від шахраїв'),
   b({ id: 'practice', title: 'Практик', category: 'special', img: 'practice', condition: 'Пройти першу симуляцію', how: 'Пройди будь-яку симуляцію: на Шляху чи в Бібліотеці.', goal: { stat: 'practice' } }),
   b({ id: 'reader', title: 'Читач', category: 'special', img: 'reader', condition: 'Прочитати 5 статей у Бібліотеці', how: 'Прочитай 5 статей у Бібліотеці.', goal: { stat: 'articles', need: 5 } }),
   b({ id: 'comeback', title: 'З поверненням', category: 'special', img: 'comeback', condition: 'Повернутися до навчання після перерви від 7 днів', how: 'Повернися до навчання після перерви від 7 днів. Бейдж нагадає, що почати знову ніколи не пізно.', goal: { stat: 'comeback' } }),

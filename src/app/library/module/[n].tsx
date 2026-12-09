@@ -37,7 +37,7 @@ export default function ModuleMaterialsScreen() {
   return (
     <View style={{ flex: 1, paddingTop: insets.top }}>
       <PathBackground />
-      <NavPill icon="close" label="Закрити" title={module ? `Модуль ${num} “${module.title}”` : `Модуль ${num}`} onPress={() => (router.canGoBack() ? router.back() : router.replace('/library'))} />
+      <NavPill icon="close" label="Закрити" title={module ? `Модуль ${num} «${module.title}»` : `Модуль ${num}`} onPress={() => (router.canGoBack() ? router.back() : router.replace('/library'))} />
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + space.xxl }]} showsVerticalScrollIndicator={false}>
         <View style={styles.progress} accessible accessibilityLabel={`Переглянуто ${seen} з ${all.length}`}>
           <View style={styles.progressTop}>

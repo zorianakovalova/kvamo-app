@@ -88,7 +88,7 @@ export function CushionView({ step, total, done, onNext, onClose }: Props) {
           <TextInput
             value={income ? num(income) : ''}
             onChangeText={(t) => setIncome(digits(t))}
-            placeholder="Введіть суму"
+            placeholder="Введи суму"
             placeholderTextColor={colors.textSecondary}
             keyboardType="number-pad"
             accessibilityLabel="Скільки отримуєш щомісяця, гривень"

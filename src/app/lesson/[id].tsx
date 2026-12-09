@@ -1,3 +1,4 @@
+import { NotFound } from '@/components/NotFound';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from '@/lib/insets';
@@ -39,14 +40,7 @@ function Placeholder({ id }: { id: string }) {
   const { accountOffered } = useProfile();
   const lesson = findLesson(id);
 
-  if (!lesson) {
-    return (
-      <View style={[styles.screen, { paddingTop: insets.top + space.xl }]}>
-        <Text variant="title3">Заняття не знайдено</Text>
-        <Button label="Повернутися на Шлях" onPress={() => router.back()} style={{ marginTop: space.lg }} />
-      </View>
-    );
-  }
+  if (!lesson) return <NotFound title="Заняття не знайдено" text="Можливо, його перенесли. Повернися на Шлях і обери заняття там." />;
 
   const index = lesson.module.lessons.findIndex((x) => x.id === lesson.id) + 1;
   const best = stars[lesson.id];

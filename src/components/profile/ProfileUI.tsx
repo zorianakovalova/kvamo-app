@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Button } from '@/components/Button';
@@ -42,12 +42,14 @@ const STATS = [
 
 /** Three coloured stat tiles with a sticker peeking over the top (streak, lessons, badges). */
 export function StatCards({ items }: { items: { value: string; label: string; onPress?: () => void }[] }) {
+  // Narrow phones (iPhone SE/mini, 375 px): «0 з 24» does not fit at 24 px and web ignores adjustsFontSizeToFit.
+  const narrow = useWindowDimensions().width < 390;
   return (
     <View style={{ flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg }}>
       {items.map((it, i) => (
         <Pressable key={i} onPress={it.onPress} disabled={!it.onPress} accessibilityLabel={`${it.value} ${it.label}`} style={{ flex: 1, height: 124 }}>
           <View style={[styles.stat, { backgroundColor: STATS[i].color }]}>
-            <Text variant="number24" color={colors.textInverse} numberOfLines={1} adjustsFontSizeToFit style={it.value.includes(' з ') ? { letterSpacing: -0.8 } : undefined}>
+            <Text variant="number24" color={colors.textInverse} numberOfLines={1} adjustsFontSizeToFit style={it.value.includes(' з ') ? { letterSpacing: -0.8, ...(narrow ? { fontSize: 20, lineHeight: 28 } : null) } : undefined}>
               {it.value}
             </Text>
             <Text variant="captionStrong" color={colors.textInverse}>
@@ -115,7 +117,7 @@ export function BadgeNotebook({ badges, onPress, onOpenAll, title }: { badges: B
               const on = !!states[b.id]?.earned;
               return (
                 <Pressable key={b.id} onPress={() => onPress(b)} accessibilityRole="button" accessibilityLabel={`${b.title}: ${on ? 'отримано' : 'ще не отримано'}`} style={styles.badgeTile}>
-                  <Image source={on ? b.art : b.off} style={{ width: 94, height: 104 }} contentFit="contain" />
+                  <Image source={on ? b.art : b.off} style={{ width: 94, maxWidth: '100%', height: 104 }} contentFit="contain" />
                 </Pressable>
               );
             })}
@@ -464,7 +466,7 @@ const styles = StyleSheet.create({
   stepLine: { width: 15, height: 3 },
   notebookTop: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingTop: 12, paddingBottom: 20 },
   badgesCard: { borderRadius: 20, backgroundColor: '#fff', paddingTop: 24, paddingHorizontal: 8, paddingBottom: 8, gap: space.sm, alignItems: 'center' },
-  badgeTile: { width: 110, height: 124, borderRadius: 16, backgroundColor: palette.gray[100], paddingLeft: 7, paddingTop: 10 },
+  badgeTile: { flex: 1, maxWidth: 110, height: 124, borderRadius: 16, backgroundColor: palette.gray[100], alignItems: 'center', justifyContent: 'center' },
   ringSlot: { position: 'absolute', top: -8, width: 16, height: 26, alignItems: 'center' },
   ringBase: { position: 'absolute', top: 12, width: 16, height: 15, borderRadius: 8, backgroundColor: palette.gray[100] },
   ring: { width: 12, height: 22, borderRadius: 8, backgroundColor: palette.blue },

@@ -25,7 +25,7 @@ export default function Help() {
   return (
     <Screen nav={<GlassButton icon="chevronLeft" label="Назад" onPress={() => router.back()} />} bodyStyle={{ paddingHorizontal: space.lg, gap: space.xxl }}>
       <View style={{ paddingHorizontal: 4 }}>
-        <ScreenHeader title="Допомога" description="Відповіді на часті питання. Немає потрібної — напиши нам." />
+        <ScreenHeader title="Допомога" description="Відповіді на часті питання. Немає потрібної – напиши нам." />
       </View>
       <View style={{ gap: space.md }}>
         <SectionTitle title="Часті питання" />

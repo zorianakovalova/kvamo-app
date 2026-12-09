@@ -61,7 +61,7 @@ export default function GlossaryScreen() {
         {!query ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.letters}>
             {LETTERS.map((l) => (
-              <Pressable key={l} onPress={() => jump(l)} accessibilityRole="button" accessibilityLabel={`Літера ${l}`} accessibilityState={{ selected: active === l }} style={[styles.letter, active === l && styles.letterOn]}>
+              <Pressable key={l} onPress={() => jump(l)} hitSlop={{ top: 8, bottom: 8, left: 2, right: 2 }} accessibilityRole="button" accessibilityLabel={`Літера ${l}`} accessibilityState={{ selected: active === l }} style={[styles.letter, active === l && styles.letterOn]}>
                 <Text variant="subheadlineStrong" color={active === l ? colors.textInverse : colors.textPrimary}>
                   {l}
                 </Text>

@@ -86,7 +86,7 @@ export default function Streak() {
       <View style={{ paddingHorizontal: space.lg, alignSelf: 'stretch' }}>
         <View style={styles.note}>
           <Text variant="subheadlineMedium" color={colors.textPrimary} style={{ textAlign: 'center' }}>
-            Якщо пропустите день, стрик заморозиться — наступного дня продовжите без втрати вогника.
+            Якщо пропустиш день, стрик заморозиться – наступного дня продовжиш без втрати вогника.
           </Text>
         </View>
       </View>

@@ -12,7 +12,7 @@ import { FOLDERS, MATERIALS, MATERIAL_STICKERS, findMaterial, folderItems, type 
 import { useSaved } from '@/store/saved';
 import { colors, space } from '@/theme/tokens';
 
-const norm = (s: string) => s.toLowerCase().replace(/[’ʼ']/g, '');
+const norm = (s: string) => s.toLowerCase().replace(/[’ʼ']/g, '').replace(/\s+/g, ' ');
 
 /** 06 Бібліотека / Папка: back, folder title, search and a two-column grid of materials. */
 export default function FolderScreen() {
