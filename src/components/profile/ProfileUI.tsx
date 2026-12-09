@@ -270,31 +270,6 @@ export function BadgeArt({ badge, earned, size = 72 }: { badge: Badge; earned: b
 
 const LIME = '#c6eb7a';
 
-/** Step track from Figma 07: numbered circles joined by short connectors. */
-function StepTrack({ have, need }: { have: number; need: number }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-      {Array.from({ length: need }, (_, i) => {
-        const done = i < have;
-        const current = i === have;
-        return (
-          <View key={i} style={{ flexDirection: 'row', alignItems: 'center' }}>
-            {i > 0 ? <View style={[styles.stepLine, { backgroundColor: done ? LIME : 'rgba(118,138,126,0.16)' }]} /> : null}
-            <View style={[styles.step, done ? { backgroundColor: LIME } : current ? { backgroundColor: colors.ink } : styles.stepFuture]}>
-              {done ? (
-                <Icon name="check" size={16} strokeWidth={2} color={colors.ink} />
-              ) : (
-                <Text variant="captionStrong" color={current ? '#fff' : 'rgba(11,16,13,0.6)'}>
-                  {i + 1}
-                </Text>
-              )}
-            </View>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
 
 /** Where the badge sheet CTA leads. */
 function badgeAction(badge: Badge): { label: string; go: () => void } | null {
@@ -337,15 +312,15 @@ export function BadgeSheet({ badge, onClose }: { badge: Badge | null; onClose: (
               <Text variant="text14Strong" style={{ textAlign: 'center' }}>
                 {st.left}
               </Text>
-              {st.need <= 10 ? (
-                <StepTrack have={st.have} need={st.need} />
-              ) : (
-                <View style={{ flexDirection: 'row', gap: 4 }}>
-                  {Array.from({ length: st.need }, (_, i) => (
-                    <View key={i} style={[styles.segment, { backgroundColor: i < st.have ? LIME : 'rgba(118,138,126,0.16)' }]} />
-                  ))}
+              {/* One style for every badge: a single bar that always fits the card, plus «have з need». */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }} accessibilityLabel={`${st.have} з ${st.need}`}>
+                <View style={styles.badgeBar}>
+                  <View style={[styles.badgeBarFill, { width: `${Math.min(100, (st.have / st.need) * 100)}%` }]} />
                 </View>
-              )}
+                <Text variant="text14" color={colors.textSecondary}>
+                  {st.have} з {st.need}
+                </Text>
+              </View>
             </View>
           ) : null}
           <View style={{ marginTop: space.xxl, gap: space.sm }}>
@@ -461,15 +436,13 @@ const styles = StyleSheet.create({
   notebook: { borderRadius: 20, backgroundColor: palette.gray[50] },
   notebookHead: { flexDirection: 'row', alignItems: 'center', paddingTop: 12, paddingHorizontal: 20, paddingBottom: 20 },
   sheetProgress: { marginTop: space.lg, backgroundColor: '#fff', borderRadius: 16, padding: 16, gap: 14 },
-  step: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  stepFuture: { backgroundColor: '#fff', borderWidth: 2, borderColor: '#dfe5e1' },
-  stepLine: { width: 15, height: 3 },
   notebookTop: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingTop: 12, paddingBottom: 20 },
   badgesCard: { borderRadius: 20, backgroundColor: '#fff', paddingTop: 24, paddingHorizontal: 8, paddingBottom: 8, gap: space.sm, alignItems: 'center' },
   badgeTile: { flex: 1, maxWidth: 110, height: 124, borderRadius: 16, backgroundColor: palette.gray[100], alignItems: 'center', justifyContent: 'center' },
   ringSlot: { position: 'absolute', top: -8, width: 16, height: 26, alignItems: 'center' },
   ringBase: { position: 'absolute', top: 12, width: 16, height: 15, borderRadius: 8, backgroundColor: palette.gray[100] },
   ring: { width: 12, height: 22, borderRadius: 8, backgroundColor: palette.blue },
-  segment: { flex: 1, height: 4, borderRadius: 2 },
+  badgeBar: { flex: 1, height: 8, borderRadius: 4, backgroundColor: 'rgba(118,138,126,0.16)', overflow: 'hidden' },
+  badgeBarFill: { height: '100%', borderRadius: 4, backgroundColor: LIME },
   appIcon: { width: 88, height: 88, borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(11,16,13,0.1)', alignItems: 'center', justifyContent: 'center' },
 });

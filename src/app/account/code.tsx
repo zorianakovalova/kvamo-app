@@ -109,15 +109,9 @@ export default function Code() {
         </View>
       </View>
 
-      <View style={{ alignItems: 'flex-start' }}>
-        {left <= 0 ? (
-          <Pressable onPress={() => setLeft(RESEND)} accessibilityRole="button" style={styles.link}>
-            <Text variant="text16Strong">{phone ? 'Надіслати SMS ще раз' : 'Надіслати код ще раз'}</Text>
-          </Pressable>
-        ) : null}
-        <Pressable onPress={() => router.back()} accessibilityRole="button" style={styles.link}>
-          <Text variant="text16Strong">{phone ? 'Змінити номер' : 'Змінити email'}</Text>
-        </Pressable>
+      <View style={{ gap: space.sm }}>
+        {left <= 0 ? <Button label={phone ? 'Надіслати SMS ще раз' : 'Надіслати код ще раз'} variant="link" onPress={() => setLeft(RESEND)} /> : null}
+        <Button label={phone ? 'Змінити номер' : 'Змінити email'} variant="link" onPress={() => router.back()} />
       </View>
     </Screen>
   );
@@ -136,6 +130,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   boxActive: { borderColor: colors.ink },
-  link: { minHeight: 44, paddingVertical: 12, justifyContent: 'center' },
   hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },
 });

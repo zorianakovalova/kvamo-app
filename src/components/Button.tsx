@@ -26,6 +26,7 @@ export function Button({ label, variant = 'primary', icon, loading, disabled, st
         styles.base,
         styles[variant],
         primary && off && styles.primaryOff,
+        variant === 'link' && off && { borderColor: colors.border },
         state.pressed && { opacity: 0.85 },
         typeof style === 'function' ? style(state) : style,
       ]}
@@ -51,5 +52,6 @@ const styles = StyleSheet.create({
   primaryOff: { backgroundColor: colors.border },
   secondary: { backgroundColor: colors.surface, height: 56, paddingHorizontal: 16 },
   outline: { backgroundColor: colors.surface, height: 56, paddingHorizontal: 16, borderWidth: 1.5, borderColor: colors.border },
-  link: { minHeight: 44, maxWidth: '100%', paddingHorizontal: 8, alignSelf: 'center' },
+  // Text-only action: transparent with a thin outline so it still reads as a button (asked by the author, not in Figma).
+  link: { minHeight: 56, alignSelf: 'stretch', paddingHorizontal: 16, paddingVertical: 8, borderWidth: 1.5, borderColor: 'rgba(11,16,13,0.18)' },
 });
