@@ -613,7 +613,7 @@ export function StreakLine() {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 32 }}>
       <Image source={require('../../../assets/img/flame.png')} style={{ width: 20, height: 20 }} contentFit="contain" />
-      <Text variant="subheadline">+1 день до стрика</Text>
+      <Text variant="subheadline">+1 день до вогника</Text>
     </View>
   );
 }

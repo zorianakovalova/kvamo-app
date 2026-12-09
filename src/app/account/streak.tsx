@@ -38,9 +38,9 @@ export default function Streak() {
     <Screen
       bodyStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 0, paddingTop: 28, gap: space.lg, alignItems: 'center' }}
       behind={<Image source={frog} contentFit="contain" style={{ position: 'absolute', left: width - FROG.w, top: insets.top, width: FROG.w, height: FROG.h }} />}
-      footer={<Button label="Зберегти стрик" onPress={next} />}
+      footer={<Button label="Зберегти вогник" onPress={next} />}
     >
-      <View style={styles.flame} accessibilityLabel={`Стрик ${count} ${plural(count, 'день', 'дні', 'днів')}`}>
+      <View style={styles.flame} accessibilityLabel={`Вогник: ${count} ${plural(count, 'день', 'дні', 'днів')}`}>
         <Image source={flame} style={StyleSheet.absoluteFill} contentFit="contain" />
         <Text variant="displayLarge" color={colors.textInverse} style={styles.count}>
           {count}
@@ -50,7 +50,7 @@ export default function Streak() {
       <View style={{ paddingHorizontal: space.lg, alignSelf: 'stretch' }}>
       <ScreenHeader
         align="center"
-        title={first ? 'Перший день стрику!' : `${count} ${plural(count, 'день', 'дні', 'днів')} поспіль!`}
+        title={first ? 'Перший день вогника!' : `${count} ${plural(count, 'день', 'дні', 'днів')} поспіль!`}
         description="Повертайся завтра, щоб продовжити серію."
       />
       </View>
@@ -86,7 +86,7 @@ export default function Streak() {
       <View style={{ paddingHorizontal: space.lg, alignSelf: 'stretch' }}>
         <View style={styles.note}>
           <Text variant="subheadlineMedium" color={colors.textPrimary} style={{ textAlign: 'center' }}>
-            Якщо пропустиш день, стрик заморозиться – наступного дня продовжиш без втрати вогника.
+            Якщо пропустиш день, вогник заморозиться – наступного дня продовжиш, і він не згасне.
           </Text>
         </View>
       </View>

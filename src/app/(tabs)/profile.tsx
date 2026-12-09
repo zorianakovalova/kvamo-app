@@ -54,7 +54,7 @@ export default function ProfileScreen() {
                   ) : null}
                 </View>
               </Pressable>
-              <Pressable onPress={openStreak} accessibilityRole="button" accessibilityLabel="Деталі стрику">
+              <Pressable onPress={openStreak} accessibilityRole="button" accessibilityLabel="Деталі вогника">
                 <StreakPill days={streak} />
               </Pressable>
             </View>
@@ -66,7 +66,7 @@ export default function ProfileScreen() {
                     Прогрес є лише на цьому телефоні
                   </Text>
                   <Text variant="subheadline" color={colors.textSecondary} style={{ textAlign: 'center' }}>
-                    Створи акаунт, щоб не втратити стрик
+                    Створи акаунт, щоб не втратити вогник
                   </Text>
                 </View>
                 <Button label="Створити акаунт" onPress={() => router.push({ pathname: '/account/save', params: { from: 'profile' } })} />
@@ -76,7 +76,7 @@ export default function ProfileScreen() {
 
           <StatCards
             items={[
-              { value: String(streak), label: `${plural(streak, 'день', 'дні', 'днів')} стрику`, onPress: openStreak },
+              { value: String(streak), label: `${plural(streak, 'день', 'дні', 'днів')} вогника`, onPress: openStreak },
               { value: `${lessonsDone} з ${ALL_LESSONS.length}`, label: 'заняття', onPress: () => router.navigate('/') },
               { value: `${earned} з ${BADGES.length}`, label: plural(BADGES.length, 'бейджа', 'бейджів', 'бейджів'), onPress: () => router.push('/profile/badges') },
             ]}

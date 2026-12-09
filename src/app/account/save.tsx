@@ -48,14 +48,14 @@ export default function SaveProgress() {
       }
     >
       <View style={{ borderRadius: radius.xxl, overflow: 'hidden', width: '100%', aspectRatio: 345 / 163 }}>
-        <Image source={card} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityLabel="1 урок пройдено, 1 день стрику" />
+        <Image source={card} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityLabel="1 урок пройдено, 1 день вогника" />
       </View>
-      <ScreenHeader title="Збережи свій прогрес" description="Щоб не втратити стрик і пройдені уроки, навіть на новому телефоні." />
+      <ScreenHeader title="Збережи свій прогрес" description="Щоб не втратити вогник і пройдені уроки, навіть на новому телефоні." />
 
       <LeaveSheet
         visible={askSkip}
         title="Не зберігати прогрес?"
-        text="Стрик і уроки залишаться лише на цьому телефоні. Якщо видалиш застосунок або зміниш телефон, вони зникнуть. Акаунт можна створити пізніше в профілі."
+        text="Вогник і уроки залишаться лише на цьому телефоні. Якщо видалиш застосунок або зміниш телефон, вони зникнуть. Акаунт можна створити пізніше в профілі."
         stay="Зберегти прогрес"
         leave="Не зберігати"
         onStay={() => setAskSkip(false)}

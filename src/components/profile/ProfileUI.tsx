@@ -205,7 +205,7 @@ export function WeekCard({ onPress }: { onPress: () => void }) {
   const done = week.map((d) => days.includes(d));
   const count = done.filter(Boolean).length;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Цей тиждень: ${count} з 7 днів. Деталі стрику`} style={[styles.card, styles.week]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Цей тиждень: ${count} з 7 днів. Деталі вогника`} style={[styles.card, styles.week]}>
       <View style={{ flexDirection: 'row' }}>
         <Text variant="text14Strong" style={{ flex: 1 }}>
           Цей тиждень

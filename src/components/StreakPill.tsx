@@ -7,7 +7,7 @@ import { Text } from './Text';
 
 export function StreakPill({ days }: { days: number }) {
   return (
-    <View style={styles.pill} accessibilityLabel={`Стрик: ${days} ${plural(days, 'день', 'дні', 'днів')} поспіль`}>
+    <View style={styles.pill} accessibilityLabel={`Вогник: ${days} ${plural(days, 'день', 'дні', 'днів')} поспіль`}>
       <Icon name="flame" size={20} color={days > 0 ? colors.streakIcon : colors.textTertiary} />
       <Text variant="text14Strong">
         {days} {plural(days, 'день', 'дні', 'днів')}

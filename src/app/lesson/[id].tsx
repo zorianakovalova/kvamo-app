@@ -70,7 +70,7 @@ function Placeholder({ id }: { id: string }) {
         <GlassCard style={{ padding: space.lg, marginTop: space.md, gap: 4 }}>
           <Text variant="headline">Картки заняття ще в роботі</Text>
           <Text variant="subheadline" color={colors.textSecondary}>
-            Поки можна завершити заняття з результатом, щоб побачити зірки на Шляху і стрик.
+            Поки можна завершити заняття з результатом, щоб побачити зірки на Шляху і вогник.
             {best ? ` Твій найкращий результат: ${best} з 3.` : ''}
           </Text>
         </GlassCard>

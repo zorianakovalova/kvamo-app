@@ -61,7 +61,7 @@ export default function Settings() {
       <ConfirmSheet
         visible={ask === 'delete'}
         title="Видалити акаунт?"
-        text="Прогрес, стрик і бейджі зникнуть назавжди. Цю дію не можна скасувати."
+        text="Прогрес, вогник і бейджі зникнуть назавжди. Цю дію не можна скасувати."
         action="Видалити акаунт"
         danger
         onClose={() => setAsk(null)}
@@ -77,7 +77,7 @@ export default function Settings() {
       <ConfirmSheet
         visible={ask === 'reset'}
         title="Скинути прогрес?"
-        text="Пройдені заняття, стрик і бейджі обнуляться. Акаунт і налаштування залишаться."
+        text="Пройдені заняття, вогник і бейджі обнуляться. Акаунт і налаштування залишаться."
         action="Скинути прогрес"
         danger
         onClose={() => setAsk(null)}

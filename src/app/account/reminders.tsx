@@ -172,7 +172,7 @@ export default function RemindersScreen() {
             ))}
           </View>
           <Text variant="text14" color={noDays ? colors.danger : colors.textSecondary} style={{ paddingHorizontal: space.xl }}>
-            {noDays ? 'Обери хоча б один день' : 'Обери дні, коли плануєш навчатися. Дні без занять не переривають стрик.'}
+            {noDays ? 'Обери хоча б один день' : 'Обери дні, коли плануєш навчатися. Дні без занять не гасять вогник.'}
           </Text>
         </View>
       )}

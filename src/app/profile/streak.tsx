@@ -15,7 +15,7 @@ const MONTHS = ['Січень', 'Лютий', 'Березень', 'Квітен�
 const RULES: [IconName, string][] = [
   ['check', 'Пройди хоча б один урок за день.'],
   ['clock', 'Вистачить 3–5 хвилин, навіть повторення рахується.'],
-  ['bell', 'Дні поза розкладом нагадувань стрик не переривають.'],
+  ['bell', 'Дні поза розкладом нагадувань не гасять вогник.'],
 ];
 
 /** 05 Streak details: the count, this month's calendar and how to keep the streak. */
@@ -103,7 +103,7 @@ export default function StreakDetails() {
       </View>
 
       <View style={{ gap: space.md }}>
-        <SectionTitle title="Як не втратити стрик" />
+        <SectionTitle title="Як не втратити вогник" />
         <View style={[styles.card, { gap: space.md }]}>
           {RULES.map(([icon, text]) => (
             <View key={icon} style={{ flexDirection: 'row', gap: space.md }}>
