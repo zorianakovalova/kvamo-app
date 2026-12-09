@@ -156,14 +156,14 @@ function Money({ wants, total, bank, bankFull, result }: { wants: number; total:
         <Image source={WALLET[wants === total ? 0 : 1]} style={{ width: 69, height: 66 }} contentFit="contain" />
         <Text style={styles.money}>{fmt(wants)}</Text>
         <Text variant="text14" color={colors.textSecondary}>
-          {result ? `лишилося з ${num(total)}` : `з ${num(total)}`}
+          {result ? `лишилося з ${num(total)}` : `на бажання з ${num(total)}`}
         </Text>
       </View>
       <View style={styles.tile} accessible accessibilityLabel={`«Банка» ${fmt(bank)}`}>
         <Image source={JAR[bankFull ? 0 : 1]} style={{ width: 66, height: 66 }} contentFit="contain" />
         <Text style={styles.money}>{fmt(bank)}</Text>
         <Text variant="text14" color={colors.textSecondary}>
-          {result && bankFull ? 'ціла' : 'відкладені'}
+          {result ? (bankFull ? 'банка ціла' : 'у банці') : 'у банці, не чіпати'}
         </Text>
       </View>
     </View>
