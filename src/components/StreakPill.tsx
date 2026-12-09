@@ -1,4 +1,5 @@
-import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { plural } from '@/data/modules';
 import { colors } from '@/theme/tokens';
@@ -7,12 +8,18 @@ import { Text } from './Text';
 
 export function StreakPill({ days }: { days: number }) {
   return (
-    <View style={styles.pill} accessibilityLabel={`Вогник: ${days} ${plural(days, 'день', 'дні', 'днів')} поспіль`}>
+    <Pressable
+      onPress={() => router.push('/profile/streak')}
+      hitSlop={6}
+      accessibilityRole="button"
+      accessibilityLabel={`Вогник: ${days} ${plural(days, 'день', 'дні', 'днів')} поспіль. Відкрити деталі`}
+      style={({ pressed }) => [styles.pill, pressed && { opacity: 0.8 }]}
+    >
       <Icon name="flame" size={20} color={days > 0 ? colors.streakIcon : colors.textTertiary} />
       <Text variant="text14Strong">
         {days} {plural(days, 'день', 'дні', 'днів')}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 
