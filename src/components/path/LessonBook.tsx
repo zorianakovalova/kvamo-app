@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
-import { COVER_ART, COVERS } from './covers';
+import { COVER_ART } from './covers';
 
 export type BookState = 'done' | 'current' | 'locked';
 
@@ -23,6 +23,13 @@ const PALETTE: Record<string, Record<BookState, [string, string]>> = {
     current: ['#edb520', '#ffd54a'],
     locked: ['#eecf95', '#f2e0b0'],
   },
+};
+
+/** Plate behind the cover art: near-white, so the art never melts into the cover colour; locked books get a cooler, quieter plate. */
+const PLATE: Record<BookState, string> = {
+  done: '#ffffff',
+  current: '#ffffff',
+  locked: '#f4f7f5',
 };
 
 /** Stars frame (48×21, shown at 74×32 like the Figma "Stars" instance) exported from Figma: earned stars use the gold gradient, empty ones are white at 38%. */
@@ -70,7 +77,8 @@ type Props = {
 export function LessonBook({ moduleId, index, state, stars = 0, scale = 1, badge = true }: Props) {
   const s = (n: number) => n * scale;
   const [back, cover] = (PALETTE[moduleId] ?? PALETTE.m1)[state];
-  const art = ((state === 'current' ? COVER_ART : COVERS)[moduleId] ?? COVERS.m1)[index];
+  // Art without its tinted backing, set on a light plate so it stands out from a cover of the same hue.
+  const art = (COVER_ART[moduleId] ?? COVER_ART.m1)[index];
   return (
     <View style={{ width: s(130), height: s(152) }} pointerEvents="none">
       <View
@@ -127,13 +135,15 @@ export function LessonBook({ moduleId, index, state, stars = 0, scale = 1, badge
           left: s(19),
           top: s(20),
           width: s(96),
-          height: s(86),
+          height: s(state === 'done' && badge ? 78 : 86),
           borderRadius: s(10),
           overflow: 'hidden',
+          backgroundColor: PLATE[state],
+          borderWidth: Math.max(1, s(1.5)),
+          borderColor: back,
         }}
       >
-        {art ? <Image source={art} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
-        {state === 'locked' ? <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255,255,255,0.58)' }]} /> : null}
+        {art ? <Image source={art} style={[StyleSheet.absoluteFill, state === 'locked' && { opacity: 0.6 }]} contentFit="cover" /> : null}
       </View>
       {state === 'done' && badge ? <SvgXml xml={starsXml(stars)} width={s(74)} height={s(32)} style={{ position: 'absolute', left: s(30), top: s(99) }} /> : null}
       {badge ? <SvgXml xml={STATUS[state]} width={s(40)} height={s(40)} style={{ position: 'absolute', left: s(93), top: s(-3) }} /> : null}

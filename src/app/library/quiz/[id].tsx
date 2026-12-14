@@ -9,6 +9,7 @@ import { Icon } from '@/components/Icon';
 import { InfoChip } from '@/components/library/LibraryUI';
 import { Sticker } from '@/components/library/Folders';
 import { Text } from '@/components/Text';
+import { ToastIn } from '@/components/ToastIn';
 import { plural } from '@/data/library';
 import { MINITESTS, type MiniTest } from '@/data/minitests';
 import { useSafeAreaInsets } from '@/lib/insets';
@@ -133,7 +134,7 @@ function QuestionView({ test, index, picked, checked, onPick, onCheck, onNext, o
         </View>
       </ScrollView>
       {checked ? (
-        <View style={[styles.feedback, { paddingBottom: insets.bottom + space.sm }]} accessibilityLiveRegion="polite">
+        <ToastIn style={[styles.feedback, { paddingBottom: insets.bottom + space.sm }]} accessibilityLiveRegion="polite">
           <View style={{ gap: space.md }}>
             <View style={styles.feedbackHeader}>
               <Text variant="title1" color={right ? colors.brand : ERROR.text} style={{ flex: 1 }}>
@@ -144,7 +145,7 @@ function QuestionView({ test, index, picked, checked, onPick, onCheck, onNext, o
             <Text variant="text16">{right ? q.explain : `Правильно: «${q.options[q.correct]}»\n${q.explain}`}</Text>
           </View>
           <Button label="Наступне питання" onPress={onNext} />
-        </View>
+        </ToastIn>
       ) : (
         <View style={[styles.footer, { paddingBottom: insets.bottom + space.sm, position: 'absolute', left: 0, right: 0, bottom: 0 }]}>
           <Button label="Перевірити" disabled={picked === null} onPress={onCheck} />

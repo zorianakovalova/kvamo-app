@@ -8,8 +8,9 @@ import { GlassButton } from '@/components/GlassButton';
 import { Icon } from '@/components/Icon';
 import { BottomSheet, Callout, FilterChip } from '@/components/library/LibraryUI';
 import { Text } from '@/components/Text';
+import { ToastIn } from '@/components/ToastIn';
 import { ART, type Art, type Block, type Obj } from '@/data/lessons';
-import { colors, radius, shadow, space } from '@/theme/tokens';
+import { colors, radius, space } from '@/theme/tokens';
 
 const FLAG = require('../../../assets/img/lesson/v-m3-flag.png');
 
@@ -517,7 +518,7 @@ export function FeedbackPanel({ tone, title, text, avatar, children }: { tone: T
   const insets = useSafeAreaInsets();
   const color = tone === 'right' ? colors.brand : tone === 'wrong' ? colors.error : LESSON.risk;
   return (
-    <View style={[styles.feedback, { paddingBottom: insets.bottom + space.sm }]} accessibilityLiveRegion="polite">
+    <ToastIn style={[styles.feedback, { paddingBottom: insets.bottom + space.sm }]} accessibilityLiveRegion="polite">
       <View style={{ gap: space.sm }}>
         <View style={styles.feedbackHeader}>
           <Text variant="title1" color={color} style={{ flex: 1, paddingRight: 96 }} accessibilityRole="header">
@@ -530,7 +531,7 @@ export function FeedbackPanel({ tone, title, text, avatar, children }: { tone: T
         </Text>
       </View>
       <View style={{ gap: space.sm }}>{children}</View>
-    </View>
+    </ToastIn>
   );
 }
 
@@ -749,7 +750,6 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: radius.xxxl,
     borderTopRightRadius: radius.xxxl,
     backgroundColor: colors.surface,
-    ...shadow.ink6,
   },
   feedbackHeader: { flexDirection: 'row', alignItems: 'flex-end', minHeight: 30 },
   avatar: { position: 'absolute', right: 0, bottom: 0, width: 90, height: 90 },

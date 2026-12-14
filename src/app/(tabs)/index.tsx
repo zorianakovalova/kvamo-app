@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useRef } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from '@/lib/insets';
@@ -17,23 +17,34 @@ export default function PathScreen() {
   const { stars, streak, currentLessonId, doneCount, ready } = useProgress();
   const current = currentLessonId ? findLesson(currentLessonId) : undefined;
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const scrolled = useRef(false);
-  const top = useRef(0);
+  const top = useRef<number | null>(null);
+  const viewH = useRef(0);
+  const moduleY = useRef<Record<string, number>>({});
+  /** Lesson the path was last anchored on, so it re-anchors only when the learner moves on. */
+  const anchored = useRef<string | null>(null);
+
+  // Open the path on the current lesson: its book sits in the upper third of the screen with the module banner
+  // above it, and the learner can still scroll freely to earlier and later modules.
+  const anchor = useCallback(
+    (animated: boolean) => {
+      if (!ready || !current || anchored.current === current.id) return;
+      const y = moduleY.current[current.module.id];
+      if (y === undefined || top.current === null || !viewH.current) return;
+      const idx = current.module.lessons.findIndex((l) => l.id === current.id);
+      const book = top.current + y + BANNER_H + 36 + idx * BOOK_PITCH;
+      anchored.current = current.id;
+      const target = Math.max(0, book - Math.round(viewH.current * 0.3));
+      requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: target, animated }));
+    },
+    [ready, current],
+  );
+
+  useEffect(() => anchor(false), [anchor]);
+  useFocusEffect(useCallback(() => anchor(true), [anchor]));
 
   const onModuleLayout = (m: Module, y: number) => {
-    // Open the path on the current lesson once.
-    if (!scrolled.current && ready && current && current.module.id === m.id) {
-      const idx = m.lessons.findIndex((l) => l.id === current.id);
-      if (idx > 1) {
-        scrolled.current = true;
-        requestAnimationFrame(() =>
-          scrollRef.current?.scrollTo({
-            y: top.current + y + BANNER_H + 36 + idx * BOOK_PITCH - 160,
-            animated: false,
-          }),
-        );
-      }
-    }
+    moduleY.current[m.id] = y;
+    anchor(false);
   };
 
   const index = current ? current.module.lessons.findIndex((x) => x.id === current.id) + 1 : 0;
@@ -42,6 +53,10 @@ export default function PathScreen() {
     <View style={styles.screen}>
       <ScrollView
         ref={scrollRef}
+        onLayout={(e) => {
+          viewH.current = e.nativeEvent.layout.height;
+          anchor(false);
+        }}
         contentContainerStyle={{
           paddingTop: insets.top,
           paddingBottom: 110 + insets.bottom,
@@ -89,7 +104,12 @@ export default function PathScreen() {
           </View>
         )}
 
-        <View onLayout={(e) => (top.current = e.nativeEvent.layout.y)}>
+        <View
+          onLayout={(e) => {
+            top.current = e.nativeEvent.layout.y;
+            anchor(false);
+          }}
+        >
           {MODULES.map((m, i) => (
             <View key={m.id} onLayout={(e) => onModuleLayout(m, e.nativeEvent.layout.y)}>
               <PathModule module={m} stars={stars} currentLessonId={currentLessonId} done={doneCount(m)} last={i === MODULES.length - 1} />
