@@ -77,8 +77,8 @@ export default function ProfileScreen() {
           <StatCards
             items={[
               { value: String(streak), label: `${plural(streak, 'день', 'дні', 'днів')} вогника`, onPress: openStreak },
-              { value: `${lessonsDone} з ${ALL_LESSONS.length}`, label: 'заняття', onPress: () => router.navigate('/') },
-              { value: `${earned} з ${BADGES.length}`, label: plural(BADGES.length, 'бейджа', 'бейджів', 'бейджів'), onPress: () => router.push('/profile/badges') },
+              { value: String(lessonsDone), of: ALL_LESSONS.length, label: 'заняття', onPress: () => router.navigate('/') },
+              { value: String(earned), of: BADGES.length, label: plural(BADGES.length, 'бейджа', 'бейджів', 'бейджів'), onPress: () => router.push('/profile/badges') },
             ]}
           />
 

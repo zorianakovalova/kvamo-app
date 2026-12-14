@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Button } from '@/components/Button';
@@ -41,17 +41,29 @@ const STATS = [
 ] as const;
 
 /** Three coloured stat tiles with a sticker peeking over the top (streak, lessons, badges). */
-export function StatCards({ items }: { items: { value: string; label: string; onPress?: () => void }[] }) {
-  // Narrow phones (iPhone SE/mini, 375 px): «0 з 24» does not fit at 24 px and web ignores adjustsFontSizeToFit.
-  const narrow = useWindowDimensions().width < 390;
+export function StatCards({ items }: { items: { value: string; of?: number; label: string; onPress?: () => void }[] }) {
   return (
     <View style={{ flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg }}>
       {items.map((it, i) => (
-        <Pressable key={i} onPress={it.onPress} disabled={!it.onPress} accessibilityLabel={`${it.value} ${it.label}`} style={{ flex: 1, height: 124 }}>
+        <Pressable
+          key={i}
+          onPress={it.onPress}
+          disabled={!it.onPress}
+          accessibilityLabel={`${it.value}${it.of !== undefined ? ` з ${it.of}` : ''} ${it.label}`}
+          style={{ flex: 1, height: 124 }}
+        >
           <View style={[styles.stat, { backgroundColor: STATS[i].color }]}>
-            <Text variant="number24" color={colors.textInverse} numberOfLines={1} adjustsFontSizeToFit style={it.value.includes(' з ') ? { letterSpacing: -0.8, ...(narrow ? { fontSize: 20, lineHeight: 28 } : null) } : undefined}>
-              {it.value}
-            </Text>
+            {/* The count stays big; «з N» sits beside it in a smaller size, so the main number never gets cut to «…». */}
+            <View style={styles.statValue}>
+              <Text variant="number24" color={colors.textInverse} numberOfLines={1}>
+                {it.value}
+              </Text>
+              {it.of !== undefined ? (
+                <Text variant="text16Strong" color={colors.textInverse} numberOfLines={1} style={{ opacity: 0.8 }}>
+                  з {it.of}
+                </Text>
+              ) : null}
+            </View>
             <Text variant="captionStrong" color={colors.textInverse}>
               {it.label}
             </Text>
@@ -429,6 +441,7 @@ const styles = StyleSheet.create({
   badgeRow: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg },
   badge: { flex: 1, alignItems: 'center' },
   lock: { backgroundColor: colors.glassStrong, borderWidth: 1, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
+  statValue: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   stat: { position: 'absolute', left: 0, right: 0, top: 20, height: 104, borderRadius: 16, padding: 12, justifyContent: 'flex-end' },
   moduleRow: { borderRadius: 16, backgroundColor: '#fff', gap: 6, paddingVertical: 12, paddingHorizontal: 16 },
   bar: { height: 4, borderRadius: 3, backgroundColor: '#dfe5e1', overflow: 'hidden' },
