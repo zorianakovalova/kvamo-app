@@ -40,7 +40,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "publish:expo-go": "eas update --branch main --environment production",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "export:web": "expo export --platform web && node scripts/fix-web-chunks.js dist"
   },
   "private": true
 }
